@@ -101,7 +101,7 @@ def search(query, topk=5):
                 score += 3.0
             score += 2.0 * len(set(q) & set(t)) / max(len(set(q)), 1)
             score += 3.0 * cosine(qv, vec(t))
-            if score >= 2.0:
+            if score >= 0.5:  # 阈值放宽：字面弱命中也能进候选，排序仍按分数
                 hits.append((score, layer, rec.get("t", ""), t))
     hits.sort(key=lambda x: -x[0])
     return hits[:topk]

@@ -59,3 +59,12 @@ Not one more chat partner — a long-term companion for your machine that never 
 Roleplay and AI companions are among the biggest token sinks, and they suffer from three things: forgetting, going out of character (OOC), and getting messier over time.
 Erxiangpo covers all three: 4-layer long-term memory, a "echo-only" companion gate, nightly maintenance + snapshot rollback. Local-first, zero dependencies, memory on your own disk.
 
+
+
+## Evidence, not adjectives
+
+Run `python3 演示/出证据.py` — it regenerates [`文档/实测证据.md`](文档/实测证据.md) with real numbers:
+- Memory search over 300 records: ~30 ms per query; top-5 recall 10/10 same-word, 9/10 paraphrased; CLI ~145 ms
+- 12 unit tests, all pass; full-loop demo ~2 s (remember → nightly → break → verify → restore)
+- Rollback drill: ~0.4 s snapshot, 1 change detected, restore → 0 changed, 0 lost; skill lint 119/119 in ~0.13 s
+- Search is literal + 512-dim hashed bag-of-n-grams vector (not a neural embedding; pluggable).
