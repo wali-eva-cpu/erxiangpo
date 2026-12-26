@@ -84,5 +84,64 @@ class 闭环测试(unittest.TestCase):
         self.assertIn("五步全过", out)
 
 
+    def test_记忆列与画像(self):
+        mem = os.path.join(self.root, "core", "记忆", "记忆.py")
+        self.assertEqual(run(self.root, mem, "记", "画像", "说话香香软软")[0], 0)
+        rc, out = run(self.root, mem, "列", "画像")
+        self.assertEqual(rc, 0)
+        self.assertIn("香香软软", out)
+
+    def test_记忆检索相关优先(self):
+        mem = os.path.join(self.root, "core", "记忆", "记忆.py")
+        run(self.root, mem, "记", "事实", "猫喜欢吃鱼")
+        run(self.root, mem, "记", "事实", "二向箔会自己守夜")
+        rc, out = run(self.root, mem, "搜", "守夜")
+        self.assertEqual(rc, 0)
+        self.assertLess(out.find("二向箔会自己守夜"), out.find("猫喜欢吃鱼") if "猫喜欢吃鱼" in out else 10**9)
+
+    def test_回滚列表与单文件回滚(self):
+        back = os.path.join(self.root, "core", "回滚", "回滚.py")
+        run(self.root, back, "快照", "初版")
+        rc, out = run(self.root, back, "列")
+        self.assertEqual(rc, 0)
+        with open(os.path.join(self.root, "README.md"), "a", encoding="utf-8") as f:
+            f.write("\n改坏\n")
+        rc, out = run(self.root, back, "回", "", "README.md")
+        self.assertEqual(rc, 0)
+        rc, out = run(self.root, back, "验")
+        self.assertIn("改过 0", out)
+
+    def test_技能体检抓不合格(self):
+        lint = os.path.join(self.root, "core", "体检", "skill_lint.py")
+        sk = os.path.join(self.root, "bad_skill")
+        os.makedirs(sk)
+        open(os.path.join(sk, "SKILL.md"), "w", encoding="utf-8").write("没有 frontmatter 的正文\n")
+        rc, out = run(self.root, lint, sk, "--brief")
+        self.assertTrue(("缺" in out) or ("不过" in out) or rc != 0)
+
+    def test_耳朵与工具脚本语法全过(self):
+        import py_compile
+        bad = []
+        for d in ("core", "ears", "tools", "定时", "演示", "tests"):
+            base = os.path.join(self.root, d)
+            for dp, _, fns in os.walk(base):
+                for fn in fns:
+                    if fn.endswith(".py"):
+                        try:
+                            py_compile.compile(os.path.join(dp, fn), doraise=True)
+                        except Exception as e:
+                            bad.append(f"{fn}: {e}")
+        try:
+            py_compile.compile(os.path.join(self.root, "二向箔.py"), doraise=True)
+        except Exception as e:
+            bad.append(str(e))
+        self.assertEqual(bad, [])
+
+    def test_定时看(self):
+        sch = os.path.join(self.root, "定时", "挂守夜.py")
+        rc, out = run(self.root, sch, "看")
+        self.assertEqual(rc, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
