@@ -5,7 +5,7 @@
 装一个技能，AI 只会听你喊一声；装上二向箔，它会自己记、自己查、自己回滚、自己复活。
 不是一件工具，是一套闭环底盘 + 一个技能库 + 一组按时干活的调令。
 
-- 中文名：二向箔 ｜ repo：`self-running-agent`
+- 中文名：二向箔 ｜ 仓库：https://github.com/zxy20023839-cpu/erxiangpo ｜ 英文代号 `self-running-agent`
 - 一句话：能自己转一圈的 AI——记忆、守夜、自检、回滚、本地跑
 - 标签：`ai-agent` `closed-loop` `self-hosted` `long-term-memory` `agent-runtime` `local-first`
 - 零依赖：核心只用 Python 标准库，不用装包、不用联网、不用掏钱
@@ -40,7 +40,7 @@
 ## 怎么用
 
 ```bash
-git clone <repo> && cd self-running-agent
+git clone https://github.com/zxy20023839-cpu/erxiangpo.git && cd erxiangpo
 
 # 0) 一键上手（自测 + 演示）或先看门口牌子（带菜单）
 bash install.sh
