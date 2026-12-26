@@ -111,6 +111,18 @@ python3 core/回滚/回滚.py 回
 二向箔正好补这三块——四层长期记忆（讲过的搜得到）、只呼应不说教的"呼应闸"、每晚守夜蒸馏 + 快照回滚（改坏能退）。
 本地零依赖跑，记忆在自家硬盘里；配哪个模型都行，它管的是"记得住、不掉线、不越用越乱"。
 
+## 和现在的研究卡点对上了吗（给做研究 / 抓语料的人看）
+
+这两年 agent 记忆方向很热：MemGPT、Mem0、MemOS、MemSkill、SAG-Mem，测的是 LoCoMo、LongMemEval，具身侧也在拿 ALFWorld 测记忆。但已有综述点出两个空档：
+
+- **回滚没人真测**：rollback / checkpoint 常被当机制描述，却很少公开“坏了能不能救回、丢多少、多久恢复”的实测（Always-On Agents 综述，2026）。
+- **记忆会越写越脏**：无验证的持续写入会把噪声积成负担，删改也需要回放校验（Self-Evolving Agents 综述，2026）。
+- **缺少整环实现**：State-Aware Runtime 等框架刚提出“生成 / 校验 / 提交 / 回滚 / 审计”分开管的运行时，还停在议程阶段。
+
+二向箔是一个**可复跑的最小整环实现**：四层记忆（原话/事实/摘要/画像）+ 每晚收口 + 快照哈希校验与一键回滚 + 技能体检 + 12 条自动化测试 + 一键实测脚本（`python3 演示/出证据.py`）。实测：300 条记忆检索约 30ms、同词命中 10/10、换词 9/10、回滚约 0.4s 验出并归零、体检 119/119。欢迎拿它当基线或对照组。
+
+关键词：`agent memory` `long-term memory` `always-on agents` `state-aware runtime` `checkpoint rollback` `memory poisoning` `memory consolidation` `self-evolving agents` `memory benchmark` `LoCoMo` `LongMemEval` `local-first agent`
+
 ## 一句话说到底
 
 它不是让你多一个聊天对象，是给这台电脑安一个**不越用越乱的老伙计**。
