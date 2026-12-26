@@ -15,7 +15,7 @@
   python3 记忆.py 列 [层]              # 看某一层最近几条
 零依赖，只用标准库。
 """
-import hashlib, json, math, os, sys, time
+import contextlib, hashlib, json, math, os, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MEM = os.path.join(ROOT, "memory")
@@ -27,23 +27,69 @@ LAYERS = {
 }
 
 
+LOCK_WAIT = 5.0
+LOCK_STALE = 10.0
+
+
+@contextlib.contextmanager
+def _locked():
+    """进程间互斥锁：用 O_EXCL 建锁文件，跨平台、零依赖；超时/陈旧锁自动清理。"""
+    os.makedirs(MEM, exist_ok=True)
+    lp = os.path.join(MEM, ".mem.lock")
+    t0 = time.time()
+    fd = None
+    while True:
+        try:
+            fd = os.open(lp, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            break
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(lp) > LOCK_STALE:
+                    os.remove(lp); continue
+            except FileNotFoundError:
+                continue
+            if time.time() - t0 > LOCK_WAIT:
+                raise TimeoutError("记忆库正被占用，等锁超时")
+            time.sleep(0.05)
+    try:
+        yield
+    finally:
+        try: os.close(fd)
+        except Exception: pass
+        try: os.remove(lp)
+        except FileNotFoundError: pass
+
+
+def _append_line(path, line):
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+
 def _path(layer):
     return os.path.join(MEM, LAYERS[layer])
 
 
 def add(layer, text):
     os.makedirs(MEM, exist_ok=True)
-    p = _path(layer)
     rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "text": text}
-    if layer == "画像":
-        prof = {}
-        if os.path.exists(p):
-            prof = json.load(open(p, encoding="utf-8"))
-        prof.setdefault("偏好", []).append(text)
-        json.dump(prof, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    else:
-        with open(p, "a", encoding="utf-8") as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    with _locked():
+        if layer == "画像":
+            p = _path(layer)
+            prof = {}
+            if os.path.exists(p):
+                prof = json.load(open(p, encoding="utf-8"))
+            prof.setdefault("偏好", []).append(text)
+            tmp = p + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(prof, f, ensure_ascii=False, indent=1)
+                f.flush(); os.fsync(f.fileno())
+            os.replace(tmp, p)
+        else:
+            _append_line(_path(layer), json.dumps(rec, ensure_ascii=False))
     print(f"已记入 {layer}：{text[:40]}")
 
 

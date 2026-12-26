@@ -5,7 +5,7 @@
 用法：python3 -m unittest discover -s tests -v
 每条测试都在临时副本里跑，不脏正本。
 """
-import os, shutil, subprocess, sys, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -141,6 +141,22 @@ class 闭环测试(unittest.TestCase):
         sch = os.path.join(self.root, "定时", "挂守夜.py")
         rc, out = run(self.root, sch, "看")
         self.assertEqual(rc, 0)
+
+
+    def test_并发写记忆不丢不串(self):
+        mem = os.path.join(self.root, "core", "记忆", "记忆.py")
+        procs = []
+        for w in range(8):
+            code = ("import subprocess,sys\n"
+                    "m=sys.argv[1]\n"
+                    f"for i in range(25): subprocess.run([sys.executable, m, '记', '原话', f'并发写-{w}-{{i}}'], check=True, capture_output=True)\n")
+            procs.append(subprocess.Popen([sys.executable, "-c", code, mem], cwd=self.root))
+        for pr in procs:
+            pr.wait(timeout=120)
+        path = os.path.join(self.root, "memory", "l0_raw.jsonl")
+        lines = [json.loads(l)["text"] for l in open(path, encoding="utf-8") if l.strip()]
+        self.assertEqual(len(lines), 200)
+        self.assertEqual(len(set(lines)), 200)
 
 
 if __name__ == "__main__":
