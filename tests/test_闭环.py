@@ -119,10 +119,10 @@ class 闭环测试(unittest.TestCase):
         rc, out = run(self.root, lint, sk, "--brief")
         self.assertTrue(("缺" in out) or ("不过" in out) or rc != 0)
 
-    def test_耳朵与工具脚本语法全过(self):
+    def test_工具与演示脚本语法全过(self):
         import py_compile
         bad = []
-        for d in ("core", "ears", "tools", "定时", "演示", "tests"):
+        for d in ("core", "tools", "定时", "演示", "tests"):
             base = os.path.join(self.root, d)
             for dp, _, fns in os.walk(base):
                 for fn in fns:

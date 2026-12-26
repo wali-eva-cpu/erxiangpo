@@ -24,8 +24,7 @@
 │   ├── 回滚/回滚.py        快照 / 列 / 验 / 回，一键还原改坏的东西
 │   └── 体检/skill_lint.py  技能体检：缺哪条点哪条
 ├── 定时/挂守夜.py          把守夜挂成每天的定时任务（crontab / schtasks，装/看/卸）
-├── ears/                   渠道耳朵：飞书 2 + QQ 2 + 抖音 2（凭证走环境变量，见 .env.example）
-├── tools/                  派活、盯窗口、二向箔扫 GitHub 的榜单脚本
+├── tools/                  派活、二向箔扫 GitHub 的榜单脚本
 ├── skills/                 技能库 158 个文件夹（体检过 119 个，全过）
 ├── tests/                  12 条自动化测试（python3 -m unittest discover -s tests）
 ├── 文档/二向箔_自检.md     自检结论随包
