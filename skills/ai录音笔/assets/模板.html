@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>录音笔记模板：零件都摆在这儿</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{
+  color-scheme:light dark;
+  --page-bg:#f2f5fa;
+  --surface:#ffffff;
+  --surface-2:#edf1f8;
+  --text:#1b2437;
+  --muted:#5c6b86;
+  --accent:#2f6bdf;
+  --accent-soft:#e4edfc;
+  --border:#cdd7e7;
+  --border-strong:#8fa1c0;
+  --ok:#1f7a49;--ok-soft:#e0f2e7;
+  --warn:#8f5c0a;--warn-soft:#f9eed6;
+  --bad:#b34432;--bad-soft:#fbe6e0;
+  --shadow:0 1px 2px rgba(27,36,55,.05),0 8px 24px -18px rgba(27,36,55,.28);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page-bg:#0d1320;
+    --surface:#151d2e;
+    --surface-2:#1b2540;
+    --text:#e7edf8;
+    --muted:#96a3bd;
+    --accent:#7ba3f5;
+    --accent-soft:#1e2c4f;
+    --border:#31405f;
+    --border-strong:#55688f;
+    --ok:#6cc795;--ok-soft:#14301f;
+    --warn:#e3b45f;--warn-soft:#332711;
+    --bad:#ef8f7c;--bad-soft:#3a1c15;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -18px rgba(0,0,0,.55);
+  }
+}
+html,body{background-color:var(--page-bg)}
+body{margin:0;color:var(--text);font:16px/1.7 -apple-system,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:28px 16px 72px}
+.kicker{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;color:var(--accent);font-weight:700}
+h1{font-size:clamp(1.55rem,5vw,2.05rem);line-height:1.25;margin:.35em 0 .3em;letter-spacing:.01em}
+.tagline{color:var(--muted);margin:0 0 18px;font-size:.95rem;max-width:42em}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.05rem;line-height:1.35}
+.stat span{font-size:.74rem;color:var(--muted);line-height:1.45;display:block}
+.part{margin-top:46px}
+.part-head{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--border);padding-bottom:8px}
+.part-no{font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--accent);letter-spacing:.14em;white-space:nowrap}
+.part-head h2{margin:0;font-size:1.22rem;line-height:1.35}
+.part-desc{color:var(--muted);font-size:.88rem;margin:10px 2px 0}
+.mod{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 16px 16px;margin-top:16px;box-shadow:var(--shadow)}
+@media(min-width:720px){.mod{padding:22px 24px 20px}}
+.mod-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.mod-idx{font-family:var(--mono);font-size:.72rem;color:var(--accent);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-weight:700}
+.mod-head h3{margin:0;font-size:1.06rem}
+.mod-head .pill{margin-left:auto}
+.lead{font-size:.96rem;font-weight:600;margin:6px 0 10px}
+p{margin:.45em 0}
+.m{font-family:var(--mono);font-size:.84em;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.fine{font-size:.82rem;color:var(--muted);margin-top:10px}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;vertical-align:1px}
+.pill-green{background:var(--ok-soft);color:var(--ok)}
+.pill-red{background:var(--bad-soft);color:var(--bad)}
+.pill-blue{background:var(--accent-soft);color:var(--accent)}
+.pill-amber{background:var(--warn-soft);color:var(--warn)}
+.pill-gray{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.checks{display:grid;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 12px}
+.ck{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.68rem;font-weight:800;color:var(--page-bg);margin-top:3px}
+.ck.bad{background:var(--bad)}.ck.ok{background:var(--ok)}
+.check b{display:block;font-size:.9rem}
+.check span{font-size:.82rem;color:var(--muted)}
+.lc{display:flex;align-items:stretch;margin-top:14px}
+.lc-step{flex:1;min-width:0;text-align:center;border:1px solid var(--border);border-radius:12px;padding:10px 6px;background:var(--surface)}
+.lc-step.done{border-color:var(--ok);background:var(--ok-soft)}
+.lc-step.todo{border-style:dashed}
+.lc-dot{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:.7rem;font-weight:800;color:var(--page-bg);margin-bottom:4px}
+.lc-step.done .lc-dot{background:var(--ok)}
+.lc-step.todo .lc-dot{background:var(--border-strong)}
+.lc-step b{display:block;font-size:.85rem}
+.lc-note{display:block;font-size:.7rem;color:var(--muted);line-height:1.5;margin-top:2px}
+.lc-note .m{white-space:normal}
+.lc-line{flex:none;width:20px;align-self:center;height:2px;background:var(--border-strong)}
+.note-warn{background:var(--warn-soft);border-left:3px solid var(--warn);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:12px}
+.note-info{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:12px}
+.insight{background:var(--surface-2);border-left:3px solid var(--accent);border-radius:8px;padding:9px 12px;font-size:.86rem;color:var(--muted);margin-top:12px}
+.insight b{color:var(--text)}
+.decide{display:flex;gap:10px;align-items:flex-start;margin-top:14px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;font-size:.92rem}
+.decide-tag{flex:none;font-family:var(--mono);font-size:.7rem;font-weight:800;color:var(--page-bg);background:var(--accent);border-radius:6px;padding:2px 7px;margin-top:3px;letter-spacing:.08em}
+figure{margin:14px 0 0}
+figcaption{font-size:.78rem;color:var(--muted);margin-top:8px;line-height:1.55}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:4px}
+.scroll-x svg{display:block;margin:0 auto}
+svg text{font-family:inherit}
+.sv-box{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:1.5}
+.sv-brain{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.sv-plug{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.sv-bad{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+.sv-green{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+.sv-chipbox{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+.sv-line{stroke:var(--border-strong);stroke-width:2;fill:none}
+.sv-dash{stroke:var(--border-strong);stroke-width:2;fill:none;stroke-dasharray:5 5}
+.sv-dash-bad{stroke:var(--bad);stroke-width:2;fill:none;stroke-dasharray:5 5}
+.sv-head{fill:var(--border-strong)}
+.sv-head-up{fill:var(--accent)}
+.sv-t{fill:var(--text);font-weight:700;font-size:15px}
+.sv-t2{fill:var(--text);font-weight:700;font-size:13.5px}
+.sv-s{fill:var(--muted);font-size:11.5px}
+.sv-b{fill:var(--ok);font-weight:700;font-size:12px}
+.sv-r{fill:var(--bad);font-weight:700;font-size:12px}
+.sv-a{fill:var(--accent);font-weight:700;font-size:12px}
+.sv-mono{font-family:var(--mono);fill:var(--accent);font-size:13px;font-weight:600}
+.routes{display:grid;gap:8px}
+.route{display:flex;align-items:center;flex-wrap:wrap;gap:10px;width:100%;text-align:left;padding:11px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);cursor:pointer;font:inherit;color:var(--text)}
+.route.is-active{border-color:var(--accent);background:var(--accent-soft)}
+.route .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.ok{background:var(--ok)}
+.dot.run{background:var(--accent)}
+.dot.off{background:var(--border-strong)}
+.route-name{font-weight:700;font-size:.93rem}
+.route-tag{margin-left:auto;font-size:.74rem;color:var(--muted);white-space:nowrap}
+.route-detail{margin-top:10px;border:1px dashed var(--border-strong);border-radius:12px;padding:12px 14px;font-size:.88rem;background:var(--surface)}
+.route-detail p{margin:.4em 0}
+.route-detail ul{margin:.4em 0 0;padding-left:1.2em}
+.route-detail li{margin:3px 0}
+.hint{font-size:.75rem;color:var(--muted);margin:8px 0 0}
+.mem-grid{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:640px){.mem-grid{grid-template-columns:1fr 1.5fr}}
+.mem-card{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.mem-card h4{margin:0 0 6px;font-size:.95rem}
+.mem-sub{margin:0;font-size:.82rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.76rem;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:2px 9px}
+.chip.acc{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+.mem-feats{margin-top:10px}
+.mem-feats .lab{font-size:.75rem;color:var(--muted)}
+.klist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.klist li{display:flex;gap:10px;align-items:flex-start}
+.knum{flex:none;width:22px;height:22px;border-radius:7px;background:var(--accent);color:var(--page-bg);font-family:var(--mono);font-size:.72rem;font-weight:800;display:grid;place-items:center;margin-top:3px}
+.klist b{font-size:.92rem}
+.klist .kdesc{display:block;font-size:.85rem;color:var(--muted);line-height:1.55}
+.callflow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.cf-step{flex:1 1 150px;border:1px solid var(--border);border-radius:10px;padding:9px 11px;background:var(--surface-2)}
+.cf-step b{display:block;font-size:.85rem;color:var(--accent)}
+.cf-step span{display:block;font-size:.8rem;color:var(--muted);line-height:1.5}
+.cf-arrow{align-self:center;color:var(--border-strong);font-weight:700}
+.plain{margin:12px 0 0;padding-left:1.25em;font-size:.9rem}
+.plain li{margin:5px 0}
+.tblwrap{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:580px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:.74rem;letter-spacing:.04em;padding:7px 10px;border-bottom:1px solid var(--border-strong);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+.st-yes{color:var(--ok);font-weight:600}
+.st-no{color:var(--muted)}
+.st-hold{color:var(--warn);font-weight:600}
+.quote{border-left:3px solid var(--border-strong);padding:2px 0 2px 12px;color:var(--muted);font-size:.88rem;margin:12px 0 0}
+.tl{list-style:none;margin:12px 0 0;padding:0}
+.tl li{position:relative;padding:0 0 16px 30px}
+.tl li::before{content:"";position:absolute;left:8px;top:20px;bottom:-2px;width:2px;background:var(--border)}
+.tl li:last-child::before{display:none}
+.tl-dot{position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:.62rem;font-weight:800;color:var(--page-bg)}
+.tl li.done .tl-dot{background:var(--ok)}
+.tl li.block .tl-dot{background:var(--bad)}
+.tl li.loop .tl-dot{background:var(--warn)}
+.tl li.idle .tl-dot{background:var(--border-strong)}
+.tl b{font-size:.92rem}
+.tl p{margin:2px 0 0;font-size:.85rem;color:var(--muted)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chain .ar{color:var(--border-strong);font-weight:700}
+.stat-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hg{display:grid;gap:6px;max-width:520px}
+.hg-node{border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--surface-2)}
+.hg-node b{font-size:.88rem}
+.hg-node span{display:block;font-size:.78rem;color:var(--muted);line-height:1.5}
+.hg-shell{border-color:var(--accent);background:var(--accent-soft)}
+.hg-arrow{color:var(--border-strong);text-align:center;line-height:1;font-size:.9rem}
+.df-chan{display:flex;flex-wrap:wrap;gap:6px}
+.df-down{text-align:center;color:var(--border-strong);font-weight:700;margin:4px 0;font-size:.9rem}
+.df-wake{border:1px dashed var(--border-strong);border-radius:10px;padding:8px 12px;font-size:.88rem;background:var(--surface-2);text-align:center}
+.df-branch{display:grid;gap:8px;margin-top:10px}
+@media(min-width:560px){.df-branch{grid-template-columns:1fr 1fr}}
+.df-card{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface-2);font-size:.86rem;line-height:1.55}
+.df-card b{display:block;color:var(--accent);font-size:.85rem;margin-bottom:2px}
+.todo-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.todo-list li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:var(--surface-2)}
+.todo-list .pill{flex:none;margin-top:3px}
+.todo-list b{font-size:.9rem;display:block}
+.todo-list span{font-size:.82rem;color:var(--muted);line-height:1.55;display:block}
+
+
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+
+@media(max-width:600px){.callflow .cf-step{flex:0 0 auto !important;height:auto !important;min-height:0 !important}}
+</style></head><body><main class="wrap">
+<div class="kicker">模板 · 记录类型</div>
+<h1>录音笔记模板：零件都摆在这儿</h1>
+<p class="tagline">想做什么类型的笔记，就从这里挑零件；内容写进 内容.json，跑 生成.py 就出网页。</p>
+<div class="stats" data-grid=""><div class="stat"><b>数字卡</b><span>顶部四格，概括全篇</span></div><div class="stat"><b>PART 分节</b><span>大标题 + 一句话说明</span></div><div class="stat"><b>卡片模块</b><span>每个小节的容器</span></div><div class="stat"><b>零件</b><span>清单、步骤、切换、表格、时间线</span></div></div>
+<section class="part"><div class="part-head"><span class="part-no">PART 1</span><h2>常见零件一览</h2></div>
+<p class="part-desc">每个模块给一种小标题 + 状态药丸（绿色已验收、蓝色已拆、琥珀待办、灰色结论）。</p>
+<div class="mod"><div class="mod-head"><span class="mod-idx">1.1</span><h3>核查清单 + 进度步骤</h3> <span class="pill pill-gray">结论</span></div>
+<figure><div class="checks"><div class="check"><span class="ck ok">✓</span><div><b>检查项 A</b><span>通过</span></div></div><div class="check"><span class="ck bad">✕</span><div><b>检查项 B</b><span>没通过</span></div></div></div><div class="lc"><div class="lc-step done"><span class="lc-dot">✓</span><b>第一步</b><span class="lc-note">已完成</span></div><div class="lc-line"></div><div class="lc-step todo"><span class="lc-dot">✕</span><b>第二步</b><span class="lc-note">没开始</span></div></div><figcaption>图注写清楚这份图看的是什么。</figcaption></figure>
+<div class="note-warn">提醒条：要注意的事。</div>
+<div class="note-info">说明条：补充信息。</div>
+<p class="fine">小字：旁证、时间、出处。</p>
+</div>
+<div class="mod"><div class="mod-head"><span class="mod-idx">1.2</span><h3>可点切换的路线图</h3> <span class="pill pill-blue">可交互</span></div>
+<figure><div class="routes" id="routes"><button class="route is-active" data-key="a" type="button"><span class="dot ok"></span><span class="route-name">路线 A</span><span class="route-tag">云端 · 免费</span></button><button class="route" data-key="b" type="button"><span class="dot run"></span><span class="route-name">路线 B</span><span class="route-tag">本地 · 在跑</span></button><button class="route" data-key="c" type="button"><span class="dot off"></span><span class="route-name">路线 C</span><span class="route-tag">未启动</span></button></div><div class="route-detail" id="routesDetail"><span class="pill pill-green">在用</span><p>这是路线 A 的说明。</p></div><script>(function(){var det={"a":"<span class=\"pill pill-green\">\u5728\u7528</span><p>\u8fd9\u662f\u8def\u7ebf A \u7684\u8bf4\u660e\u3002</p>","b":"<span class=\"pill pill-blue\">\u672c\u5730\u5728\u8dd1</span><p>\u8fd9\u662f\u8def\u7ebf B \u7684\u8bf4\u660e\u3002</p>","c":"<span class=\"pill pill-gray\">\u672a\u542f\u52a8</span><p>\u8fd9\u662f\u8def\u7ebf C \u7684\u8bf4\u660e\u3002</p>"};var box=document.getElementById('routesDetail');var btns=Array.prototype.slice.call(document.querySelectorAll('#routes .route'));function set(k){btns.forEach(function(x){x.classList.toggle('is-active',x.getAttribute('data-key')===k);});if(det[k])box.innerHTML=det[k];}btns.forEach(function(x){x.addEventListener('click',function(){set(x.getAttribute('data-key'));});});})();</script><p class="hint">点一下任意路线，切换它的状态与证据。</p><figcaption>现成的按钮切换，原页就是这样。</figcaption></figure>
+</div>
+<div class="mod"><div class="mod-head"><span class="mod-idx">1.3</span><h3>卡片、词条、编号清单</h3></div>
+<div class="mem-grid" data-grid=""><div class="mem-card"><h4>分类甲</h4><p class="mem-sub">一句说明</p></div><div class="mem-card"><h4>分类乙</h4><div class="chips"><span class="chip">身份</span><span class="chip">偏好</span><span class="chip">目标</span></div></div></div>
+<div class="mem-feats"><span class="lab">配套：</span><div class="chips"><span class="chip">来源标签</span><span class="chip">置顶归档</span><span class="chip">搜索</span><span class="chip">导出</span></div></div>
+<ol class="klist"><li><span class="knum">1</span><div><b>要点一</b><span class="kdesc">说明一句话。</span></div></li><li><span class="knum">2</span><div><b>要点二</b><span class="kdesc">说明一句话。</span></div></li></ol>
+<p class="quote">引用：一句原话或实测结果。</p>
+</div>
+</section>
+<section class="part"><div class="part-head"><span class="part-no">PART 2</span><h2>流程图、表格、时间线</h2></div>
+<div class="mod"><div class="mod-head"><span class="mod-idx">2.1</span><h3>三种摆法</h3> <span class="pill pill-blue">示意</span></div>
+<div class="callflow"><div class="cf-step"><b>前</b><span>做什么</span></div><div class="cf-arrow">→</div><div class="cf-step"><b>中</b><span>做什么</span></div><div class="cf-arrow">→</div><div class="cf-step"><b>后</b><span>做什么</span></div></div>
+<div class="hg"><div class="hg-node"><b>请求进来</b><span>一句话</span></div><div class="hg-arrow">↓</div><div class="hg-node shell"><b>大脑外壳</b><span>记上下文 · 拆步骤</span></div><div class="hg-arrow">↓</div><div class="hg-node"><b>出文档</b><span>Word / PPT</span></div></div>
+<div class="chain"><span class="chip">人设</span><span class="ar">→</span><span class="chip">出片</span><span class="ar">→</span><span class="chip">自动回评论</span><span class="ar">→</span><span class="chip">群接人</span></div>
+<div class="scroll-x tblwrap"><table><thead><tr><th>技巧</th><th>别家</th><th>咱家</th><th>状态</th></tr></thead><tbody><tr><td>连发合并</td><td>2.5 秒</td><td>1.2 秒</td><td>已抄</td></tr><tr><td>正在输入</td><td>有</td><td>有</td><td>已抄</td></tr></tbody></table></div>
+<ol class="tl"><li class="done"><span class="tl-dot">✓</span><div><b>已完成</b><p>说明。</p></div></li><li class="block"><span class="tl-dot">✕</span><div><b>卡住</b><p>门槛。</p></div></li><li class="loop"><span class="tl-dot">…</span><div><b>进行中</b><p>还在查。</p></div></li><li class="idle"><span class="tl-dot">○</span><div><b>待定</b><p>以后再说。</p></div></li></ol>
+<ul class="plain"><li><b>粗体</b> 和 <span class="m">代码块</span> 都可以写在文字里。</li></ul>
+</div>
+</section>
+<section class="part"><div class="part-head"><span class="part-no">PART 3</span><h2>待办与拍板</h2></div>
+<div class="mod"><div class="mod-head"><span class="mod-idx">3.1</span><h3>未决清单</h3></div>
+<ul class="todo-list"><li><span class="pill pill-blue">待接线</span><div><b>事项甲</b><span>说明它卡在哪。</span></div></li><li><span class="pill pill-amber">待核查</span><div><b>事项乙</b><span>说明它卡在哪。</span></div></li><li><span class="pill pill-gray">保持原样</span><div><b>事项丙</b><span>已拍板不动。</span></div></li></ul>
+<div class="decide"><span class="decide-tag">拍板</span><div>拍板条：写下已经定了的决定，加一句为什么。</div></div>
+<div class="insight"><b>划重点：</b> 这一句最要紧。</div>
+</div>
+</section>
+</main></body></html>

@@ -1,0 +1,22 @@
+{
+ "capsule": "L7_算法",
+ "version": "0.1.0",
+ "skills": {
+  "quicksort": {
+   "family": "quicksort",
+   "name": "quicksort[pivot=0,order=3]",
+   "source": "def quick_sort(x):\n    if len(x) <= 1:\n        return x\n    p = x[0]\n    left = [v for v in x if v < p]\n    mid = [v for v in x if v == p]\n    right = [v for v in x if v > p]\n    return quick_sort(left) + mid + quick_sort(right)\n",
+   "tests": 25,
+   "tries": 4,
+   "synthesized_ms": 2.4
+  },
+  "dijkstra": {
+   "family": "dijkstra",
+   "name": "dijkstra[pick=<,relax=<]",
+   "source": "def dijkstra(graph, start):\n    INF = float(\"inf\")\n    dist = {n: INF for n in graph}\n    if start not in dist:\n        return dist\n    dist[start] = 0\n    visited = set()\n    while len(visited) < len(dist):\n        u = None\n        for n in dist:\n            if n not in visited and (u is None or dist[n] < dist[u]):\n                u = n\n        if u is None or dist[u] == INF:\n            break\n        visited = visited | {u}\n        for v, w in graph[u]:\n            if dist[u] + w < (dist[v] if v in dist else INF):\n                dist[v] = dist[u] + w\n    return dist\n",
+   "tests": 24,
+   "tries": 1,
+   "synthesized_ms": 3.4
+  }
+ }
+}

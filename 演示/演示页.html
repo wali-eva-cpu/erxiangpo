@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { width:540px; height:1200px; background:#0b0e14; color:#dfe6f0;
+  font-family:"Noto Sans CJK SC","Noto Sans SC",sans-serif; overflow:hidden; padding:56px 40px; display:flex; flex-direction:column; }
+.top { display:flex; align-items:center; justify-content:space-between; opacity:.75; font-size:20px; letter-spacing:2px; margin-bottom:28px; }
+.top b { color:#4ade80; font-weight:700; }
+.scene { position:absolute; left:40px; right:40px; top:150px; bottom:110px; display:none; flex-direction:column; justify-content:center; }
+h1.title { font-size:104px; letter-spacing:12px; font-weight:800; color:#fff; }
+.sub { font-size:34px; color:#7ee2a8; margin-top:18px; line-height:1.5; }
+.tags { font-size:22px; color:#8b98ad; margin-top:44px; line-height:1.9; }
+h2 { font-size:44px; color:#4ade80; font-weight:700; margin-bottom:30px; }
+.ln { font-family:"Noto Sans Mono CJK SC","DejaVu Sans Mono",monospace; font-size:24px; line-height:1.75; color:#cfd8e6; opacity:0; transform:translateY(6px); transition:opacity .25s, transform .25s; white-space:pre-wrap; word-break:break-all; }
+.ln.on { opacity:1; transform:none; }
+.g { color:#4ade80; } .y { color:#fbbf24; } .r { color:#f87171; } .dim { color:#7d8aa0; }
+.big { font-size:60px; color:#fff; font-weight:800; margin-bottom:40px; line-height:1.4; }
+.big em { color:#4ade80; font-style:normal; }
+.foot { position:absolute; left:40px; right:40px; bottom:44px; font-size:19px; color:#6f7d92; }
+.bar { position:absolute; left:0; top:0; height:4px; background:#4ade80; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="top"><span><b>二向箔</b> · self-running-agent</span><span id="clock">00:00</span></div>
+<div class="foot" id="foot">python3 二向箔.py 1 —— 五步把闭环当面试一遍</div>
+
+<div class="scene" data-s="0" data-e="2600">
+  <h1 class="title">二向箔</h1>
+  <div class="sub">能自己转一圈的 AI</div>
+  <div class="tags">记忆 · 守夜 · 自检 · 回滚 · 本地跑<br>零依赖｜全在自家硬盘｜不联网也能跑<br>158 个技能 · 119/119 体检全过</div>
+</div>
+
+<div class="scene" data-s="2600" data-e="7000">
+  <h2>① 记 · 搜</h2>
+  <div class="ln" data-t="2800">$ python3 core/记忆/记忆.py 记 原话 "演示：今晚把二向箔跑一圈"</div>
+  <div class="ln g" data-t="3200">已记入 原话：演示：今晚把二向箔跑一圈</div>
+  <div class="ln" data-t="3700">$ python3 core/记忆/记忆.py 记 事实 "二向箔五层：底盘、记忆、技能、渠道、产出"</div>
+  <div class="ln g" data-t="4100">已记入 事实：二向箔五层：底盘、记忆、技能、渠道、产出</div>
+  <div class="ln" data-t="4700">$ python3 core/记忆/记忆.py 搜 "二向箔"</div>
+  <div class="ln y" data-t="5100">5.0 [事实] 二向箔五层：底盘、记忆、技能、渠道、产出</div>
+  <div class="ln y" data-t="5500">5.0 [原话] 演示：今晚把二向箔跑一圈</div>
+  <div class="ln dim" data-t="6100">→ 说过的、提过的，搜一下就能捞回来</div>
+</div>
+
+<div class="scene" data-s="7000" data-e="12200">
+  <h2>② 守夜</h2>
+  <div class="ln" data-t="7200">$ python3 core/守夜/守夜.py</div>
+  <div class="ln dim" data-t="7700">1 记忆收口：当天原话 → 一条每日摘要</div>
+  <div class="ln dim" data-t="8100">2 技能体检：skills/ 全过一遍</div>
+  <div class="ln dim" data-t="8500">3 打快照：全仓存一份（1226 个文件）</div>
+  <div class="ln dim" data-t="8900">4 复核：刚打的快照对不对得上</div>
+  <div class="ln g" data-t="9500">2026-12-26 22:15 守夜 全过｜记忆 已收口：1 条原话 → l2 摘要</div>
+  <div class="ln g" data-t="10000">｜体检 技能 119 个｜全过 119</div>
+  <div class="ln g" data-t="10500">｜快照 1226 个文件｜复核 改过 0，丢了 0</div>
+  <div class="ln dim" data-t="11300">→ 每晚只出一行，不打扰人</div>
+</div>
+
+<div class="scene" data-s="12200" data-e="17400">
+  <h2>③ 改坏了，能退回去</h2>
+  <div class="ln r" data-t="12400">$ echo "垃圾" &gt;&gt; README.md   # 故意改坏一行</div>
+  <div class="ln" data-t="13200">$ python3 core/回滚/回滚.py 验</div>
+  <div class="ln y" data-t="13600">对 20261226-221534 校验：<span class="y">改过 1</span>，丢了 0</div>
+  <div class="ln y" data-t="14000">  改过 README.md</div>
+  <div class="ln" data-t="14600">$ python3 core/回滚/回滚.py 回</div>
+  <div class="ln g" data-t="15000">已从 20261226-221534 回滚 1 个文件</div>
+  <div class="ln" data-t="15700">$ python3 core/回滚/回滚.py 验</div>
+  <div class="ln g" data-t="16100">对 20261226-221534 校验：<span class="g">改过 0</span>，丢了 0</div>
+  <div class="ln dim" data-t="16700">→ 改歪了照样退得回来</div>
+</div>
+
+<div class="scene" data-s="17400" data-e="21000">
+  <h2>④ 结论</h2>
+  <div class="big">五步全过，<br><em>闭环是通的</em></div>
+  <div class="ln dim" data-t="18600">记忆回灌 ✓  守夜 ✓  验收 ✓  回滚 ✓  本地能复活 ✓</div>
+  <div class="ln" data-t="19600">python3 二向箔.py   ← 进门看这块牌子</div>
+</div>
+
+<script>
+const T = 21000;
+window.render = function (t) {
+  document.getElementById('bar').style.width = (t / T * 540) + 'px';
+  const s = Math.floor(t / 1000);
+  document.getElementById('clock').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  document.querySelectorAll('.scene').forEach(el => {
+    const show = t >= +el.dataset.s && t < +el.dataset.e;
+    el.style.display = show ? 'flex' : 'none';
+  });
+  document.querySelectorAll('.scene').forEach(el => {
+    if (el.style.display === 'none') return;
+    el.querySelectorAll('.ln[data-t]').forEach(l => l.classList.toggle('on', t >= +l.dataset.t));
+  });
+};
+</script>
+</body>
+</html>

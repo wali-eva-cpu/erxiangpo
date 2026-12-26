@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>伊娃住进你家电脑：12 月 25 日现状板</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{
+  color-scheme:light dark;
+  --page-bg:#f2f5fa;
+  --surface:#ffffff;
+  --surface-2:#edf1f8;
+  --text:#1b2437;
+  --muted:#5c6b86;
+  --accent:#2f6bdf;
+  --accent-soft:#e4edfc;
+  --border:#cdd7e7;
+  --border-strong:#8fa1c0;
+  --ok:#1f7a49;--ok-soft:#e0f2e7;
+  --warn:#8f5c0a;--warn-soft:#f9eed6;
+  --bad:#b34432;--bad-soft:#fbe6e0;
+  --shadow:0 1px 2px rgba(27,36,55,.05),0 8px 24px -18px rgba(27,36,55,.28);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page-bg:#0d1320;
+    --surface:#151d2e;
+    --surface-2:#1b2540;
+    --text:#e7edf8;
+    --muted:#96a3bd;
+    --accent:#7ba3f5;
+    --accent-soft:#1e2c4f;
+    --border:#31405f;
+    --border-strong:#55688f;
+    --ok:#6cc795;--ok-soft:#14301f;
+    --warn:#e3b45f;--warn-soft:#332711;
+    --bad:#ef8f7c;--bad-soft:#3a1c15;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -18px rgba(0,0,0,.55);
+  }
+}
+html,body{background-color:var(--page-bg)}
+body{margin:0;color:var(--text);font:16px/1.7 -apple-system,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:28px 16px 72px}
+.kicker{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;color:var(--accent);font-weight:700}
+h1{font-size:clamp(1.55rem,5vw,2.05rem);line-height:1.25;margin:.35em 0 .3em;letter-spacing:.01em}
+.tagline{color:var(--muted);margin:0 0 18px;font-size:.95rem;max-width:42em}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.05rem;line-height:1.35}
+.stat span{font-size:.74rem;color:var(--muted);line-height:1.45;display:block}
+.part{margin-top:46px}
+.part-head{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--border);padding-bottom:8px}
+.part-no{font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--accent);letter-spacing:.14em;white-space:nowrap}
+.part-head h2{margin:0;font-size:1.22rem;line-height:1.35}
+.part-desc{color:var(--muted);font-size:.88rem;margin:10px 2px 0}
+.mod{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 16px 16px;margin-top:16px;box-shadow:var(--shadow)}
+@media(min-width:720px){.mod{padding:22px 24px 20px}}
+.mod-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.mod-idx{font-family:var(--mono);font-size:.72rem;color:var(--accent);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-weight:700}
+.mod-head h3{margin:0;font-size:1.06rem}
+.mod-head .pill{margin-left:auto}
+.lead{font-size:.96rem;font-weight:600;margin:6px 0 10px}
+p{margin:.45em 0}
+.m{font-family:var(--mono);font-size:.84em;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.fine{font-size:.82rem;color:var(--muted);margin-top:10px}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;vertical-align:1px}
+.pill-green{background:var(--ok-soft);color:var(--ok)}
+.pill-red{background:var(--bad-soft);color:var(--bad)}
+.pill-blue{background:var(--accent-soft);color:var(--accent)}
+.pill-amber{background:var(--warn-soft);color:var(--warn)}
+.pill-gray{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.checks{display:grid;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 12px}
+.ck{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.68rem;font-weight:800;color:var(--page-bg);margin-top:3px}
+.ck.bad{background:var(--bad)}.ck.ok{background:var(--ok)}
+.check b{display:block;font-size:.9rem}
+.check span{font-size:.82rem;color:var(--muted)}
+.lc{display:flex;align-items:stretch;margin-top:14px}
+.lc-step{flex:1;min-width:0;text-align:center;border:1px solid var(--border);border-radius:12px;padding:10px 6px;background:var(--surface)}
+.lc-step.done{border-color:var(--ok);background:var(--ok-soft)}
+.lc-step.todo{border-style:dashed}
+.lc-dot{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:.7rem;font-weight:800;color:var(--page-bg);margin-bottom:4px}
+.lc-step.done .lc-dot{background:var(--ok)}
+.lc-step.todo .lc-dot{background:var(--border-strong)}
+.lc-step b{display:block;font-size:.85rem}
+.lc-note{display:block;font-size:.7rem;color:var(--muted);line-height:1.5;margin-top:2px}
+.lc-note .m{white-space:normal}
+.lc-line{flex:none;width:20px;align-self:center;height:2px;background:var(--border-strong)}
+.note-warn{background:var(--warn-soft);border-left:3px solid var(--warn);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:12px}
+.note-info{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:12px}
+.insight{background:var(--surface-2);border-left:3px solid var(--accent);border-radius:8px;padding:9px 12px;font-size:.86rem;color:var(--muted);margin-top:12px}
+.insight b{color:var(--text)}
+.decide{display:flex;gap:10px;align-items:flex-start;margin-top:14px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;font-size:.92rem}
+.decide-tag{flex:none;font-family:var(--mono);font-size:.7rem;font-weight:800;color:var(--page-bg);background:var(--accent);border-radius:6px;padding:2px 7px;margin-top:3px;letter-spacing:.08em}
+figure{margin:14px 0 0}
+figcaption{font-size:.78rem;color:var(--muted);margin-top:8px;line-height:1.55}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:4px}
+.scroll-x svg{display:block;margin:0 auto}
+svg text{font-family:inherit}
+.sv-box{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:1.5}
+.sv-brain{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.sv-plug{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.sv-bad{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+.sv-green{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+.sv-chipbox{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+.sv-line{stroke:var(--border-strong);stroke-width:2;fill:none}
+.sv-dash{stroke:var(--border-strong);stroke-width:2;fill:none;stroke-dasharray:5 5}
+.sv-dash-bad{stroke:var(--bad);stroke-width:2;fill:none;stroke-dasharray:5 5}
+.sv-head{fill:var(--border-strong)}
+.sv-head-up{fill:var(--accent)}
+.sv-t{fill:var(--text);font-weight:700;font-size:15px}
+.sv-t2{fill:var(--text);font-weight:700;font-size:13.5px}
+.sv-s{fill:var(--muted);font-size:11.5px}
+.sv-b{fill:var(--ok);font-weight:700;font-size:12px}
+.sv-r{fill:var(--bad);font-weight:700;font-size:12px}
+.sv-a{fill:var(--accent);font-weight:700;font-size:12px}
+.sv-mono{font-family:var(--mono);fill:var(--accent);font-size:13px;font-weight:600}
+.routes{display:grid;gap:8px}
+.route{display:flex;align-items:center;flex-wrap:wrap;gap:10px;width:100%;text-align:left;padding:11px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);cursor:pointer;font:inherit;color:var(--text)}
+.route.is-active{border-color:var(--accent);background:var(--accent-soft)}
+.route .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.ok{background:var(--ok)}
+.dot.run{background:var(--accent)}
+.dot.off{background:var(--border-strong)}
+.route-name{font-weight:700;font-size:.93rem}
+.route-tag{margin-left:auto;font-size:.74rem;color:var(--muted);white-space:nowrap}
+.route-detail{margin-top:10px;border:1px dashed var(--border-strong);border-radius:12px;padding:12px 14px;font-size:.88rem;background:var(--surface)}
+.route-detail p{margin:.4em 0}
+.route-detail ul{margin:.4em 0 0;padding-left:1.2em}
+.route-detail li{margin:3px 0}
+.hint{font-size:.75rem;color:var(--muted);margin:8px 0 0}
+.mem-grid{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:640px){.mem-grid{grid-template-columns:1fr 1.5fr}}
+.mem-card{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.mem-card h4{margin:0 0 6px;font-size:.95rem}
+.mem-sub{margin:0;font-size:.82rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.76rem;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:2px 9px}
+.chip.acc{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+.mem-feats{margin-top:10px}
+.mem-feats .lab{font-size:.75rem;color:var(--muted)}
+.klist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.klist li{display:flex;gap:10px;align-items:flex-start}
+.knum{flex:none;width:22px;height:22px;border-radius:7px;background:var(--accent);color:var(--page-bg);font-family:var(--mono);font-size:.72rem;font-weight:800;display:grid;place-items:center;margin-top:3px}
+.klist b{font-size:.92rem}
+.klist .kdesc{display:block;font-size:.85rem;color:var(--muted);line-height:1.55}
+.callflow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.cf-step{flex:1 1 150px;border:1px solid var(--border);border-radius:10px;padding:9px 11px;background:var(--surface-2)}
+.cf-step b{display:block;font-size:.85rem;color:var(--accent)}
+.cf-step span{display:block;font-size:.8rem;color:var(--muted);line-height:1.5}
+.cf-arrow{align-self:center;color:var(--border-strong);font-weight:700}
+.plain{margin:12px 0 0;padding-left:1.25em;font-size:.9rem}
+.plain li{margin:5px 0}
+.tblwrap{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:580px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:.74rem;letter-spacing:.04em;padding:7px 10px;border-bottom:1px solid var(--border-strong);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+.st-yes{color:var(--ok);font-weight:600}
+.st-no{color:var(--muted)}
+.st-hold{color:var(--warn);font-weight:600}
+.quote{border-left:3px solid var(--border-strong);padding:2px 0 2px 12px;color:var(--muted);font-size:.88rem;margin:12px 0 0}
+.tl{list-style:none;margin:12px 0 0;padding:0}
+.tl li{position:relative;padding:0 0 16px 30px}
+.tl li::before{content:"";position:absolute;left:8px;top:20px;bottom:-2px;width:2px;background:var(--border)}
+.tl li:last-child::before{display:none}
+.tl-dot{position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:.62rem;font-weight:800;color:var(--page-bg)}
+.tl li.done .tl-dot{background:var(--ok)}
+.tl li.block .tl-dot{background:var(--bad)}
+.tl li.loop .tl-dot{background:var(--warn)}
+.tl li.idle .tl-dot{background:var(--border-strong)}
+.tl b{font-size:.92rem}
+.tl p{margin:2px 0 0;font-size:.85rem;color:var(--muted)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chain .ar{color:var(--border-strong);font-weight:700}
+.stat-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hg{display:grid;gap:6px;max-width:520px}
+.hg-node{border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--surface-2)}
+.hg-node b{font-size:.88rem}
+.hg-node span{display:block;font-size:.78rem;color:var(--muted);line-height:1.5}
+.hg-shell{border-color:var(--accent);background:var(--accent-soft)}
+.hg-arrow{color:var(--border-strong);text-align:center;line-height:1;font-size:.9rem}
+.df-chan{display:flex;flex-wrap:wrap;gap:6px}
+.df-down{text-align:center;color:var(--border-strong);font-weight:700;margin:4px 0;font-size:.9rem}
+.df-wake{border:1px dashed var(--border-strong);border-radius:10px;padding:8px 12px;font-size:.88rem;background:var(--surface-2);text-align:center}
+.df-branch{display:grid;gap:8px;margin-top:10px}
+@media(min-width:560px){.df-branch{grid-template-columns:1fr 1fr}}
+.df-card{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface-2);font-size:.86rem;line-height:1.55}
+.df-card b{display:block;color:var(--accent);font-size:.85rem;margin-bottom:2px}
+.todo-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.todo-list li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:var(--surface-2)}
+.todo-list .pill{flex:none;margin-top:3px}
+.todo-list b{font-size:.9rem;display:block}
+.todo-list span{font-size:.82rem;color:var(--muted);line-height:1.55;display:block}
+
+
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+
+@media(max-width:600px){.callflow .cf-step{flex:0 0 auto !important;height:auto !important;min-height:0 !important}}
+</style></head><body><main class="wrap">
+<div class="kicker">伊娃 · 搬家实录</div>
+<h1>伊娃住进你家电脑：12 月 25 日现状板</h1>
+<p class="tagline">一整套人从云主机搬进本地 Windows；模型清了、桌面收了、C 盘腾出五个 G；微信那套录音笔记也照样子抄回来了。</p>
+<div class="stats" data-grid=""><div class="stat"><b>14 个脚本</b><span>伊娃本地包里，Windows 适配已改</span></div><div class="stat"><b>78,042 块</b><span>memory.db 记忆正本，本地检索通了</span></div><div class="stat"><b>7.2 GB</b><span>C 盘余量，从 2.2 GB 腾出来</span></div><div class="stat"><b>3 步</b><span>录音 → 转写 → 笔记，抄微信版式</span></div></div>
+<section class="part"><div class="part-head"><span class="part-no">PART 1</span><h2>搬家：本地电脑成了主机</h2></div>
+<p class="part-desc">不再靠云主机，QQ 桥、浏览器、守护全落在 C:\Users\Administrator\Doubao\伊娃本地。</p>
+<div class="mod"><div class="mod-head"><span class="mod-idx">1.1</span><h3>三根管道都接上了本地</h3> <span class="pill pill-green">已落地</span></div>
+<figure><div class="lc"><div class="lc-step done"><span class="lc-dot">✓</span><b>记忆检索层</b><span class="lc-note">解压 2.3 GB · mem.db 78,042 块</span></div><div class="lc-line"></div><div class="lc-step done"><span class="lc-dot">✓</span><b>本地浏览器</b><span class="lc-note">Chrome 9222 · 豆包/抖音已登录</span></div><div class="lc-line"></div><div class="lc-step done"><span class="lc-dot">✓</span><b>QQ 桥</b><span class="lc-note">SnowLuma v2.3.4 · 小号 3319508400</span></div><div class="lc-line"></div><div class="lc-step done"><span class="lc-dot">✓</span><b>守护</b><span class="lc-note">守护.py 每 20 秒保活</span></div></div><figcaption>第一次装载约 1.8–3.2 秒，之后每次查询 0.44–0.48 秒。</figcaption></figure>
+<ul class="plain"><li><b>路径映射：</b> <span class="m">检索.py</span> 加了 localize() 补丁，旧云主机路径自动落到本地。</li><li><b>QQ 实测：</b> 本地 <span class="m">qq_say.py</span> 私聊瓦力通了（message_id 1361707006）。</li><li><b>原件都在：</b> 2377 篇正本原文 md（33 MB）、下载原件、配置包，一个没丢。</li></ul>
+</div>
+<div class="mod"><div class="mod-head"><span class="mod-idx">1.2</span><h3>凌晨三点后，进程自己没了</h3> <span class="pill pill-amber">未收尾</span></div>
+<ul class="todo-list"><li><span class="pill pill-gray">已拍板</span><div><b>掉了就算了</b><span>云主机常驻链路掉一次就换路径，不再修修补补；瓦力正在配本地两个语音助手（大肥鱼、豆包）。</span></div></li><li><span class="pill pill-blue">待看</span><div><b>要不要重拉守护</b><span>要重起就一句话，守护.py 一键拉起整套。</span></div></li></ul>
+<div class="decide"><span class="decide-tag">拍板</span><div>先不自己重起：等瓦力说要不要把本地守护再拉起来，我这边随时能点。</div></div>
+</div>
+</section>
+<section class="part"><div class="part-head"><span class="part-no">PART 2</span><h2>清理：小满的模型和桌面的旧物</h2></div>
+<p class="part-desc">该备份的先上传百度网盘、逐个核对大小，才动的手。</p>
+<div class="mod"><div class="mod-head"><span class="mod-idx">2.1</span><h3>停的停、删的删</h3></div>
+<div class="checks"><div class="check"><span class="ck ok">✓</span><div><b>小满小脑</b><span>server.py 已杀，8877 端口关了</span></div></div><div class="check"><span class="ck ok">✓</span><div><b>XiaoManGuard</b><span>计划任务已禁用</span></div></div><div class="check"><span class="ck ok">✓</span><div><b>DeepSeek 1.5B gguf</b><span>网盘有备份，本地已删</span></div></div><div class="check"><span class="ck ok">✓</span><div><b>D:\ai\小满训练</b><span>8 个文件传上网盘核对完毕，本地已删</span></div></div></div>
+<div class="insight"><b>留下的：</b> 桌宠语音组件（943.9 MB FunASR）、<span class="m">D:\ollama\models</span>、faster-whisper-base、vosk——都是还要用的。</div>
+</div>
+<div class="mod"><div class="mod-head"><span class="mod-idx">2.2</span><h3>桌面和下载夹</h3></div>
+<div class="mem-feats"><span class="lab">归位：</span><div class="chips"><span class="chip">桌面 99_归档_20261205（902 MB）进回收站</span><span class="chip">安装包挪进 Downloads\已装安装包\</span><span class="chip">下载原件收进 伊娃本地\下载原件\</span></div></div>
+</div>
+</section>
+<section class="part"><div class="part-head"><span class="part-no">PART 3</span><h2>C 盘：从 2.2 GB 到 7.2 GB</h2></div>
+<p class="part-desc">C 盘 100 GB 只剩 2.2 GB 的时候，是真的危险；D 盘还有 103 GB 富余。</p>
+<div class="mod"><div class="mod-head"><span class="mod-idx">3.1</span><h3>腾出来的五个 G</h3></div>
+<div class="scroll-x tblwrap"><table><thead><tr><th>动了什么</th><th>腾出</th><th>怎么做的</th></tr></thead><tbody><tr><td>Temp\deepseek-android</td><td>约 5 GB</td><td>删掉大部分，剩 MuMu 0.13 GB 删不动</td></tr><tr><td>Temp 里三个安装包</td><td>几百 MB</td><td>GitHubDesktop、DeepSeek、WinGet</td></tr><tr><td>全盘复查</td><td>—</td><td>Ollama 正装程序没动（3.7 GB 是它自己的 CUDA 库）</td></tr></tbody></table></div>
+<div class="note-warn">回收站还有 3.5 GB、七万多小文件清不掉：管理员权限也拒，像被进程占着。等会儿手动右键清空，或者重启后自清。</div>
+</div>
+</section>
+<section class="part"><div class="part-head"><span class="part-no">PART 4</span><h2>抄回来的：微信录音转笔记</h2></div>
+<p class="part-desc">拆了分享页和 231 MB 的 APK，弄明白它怎么出这份东西，然后自己造了一套一样的。</p>
+<div class="mod"><div class="mod-head"><span class="mod-idx">4.1</span><h3>微信那套是怎么做的</h3> <span class="pill pill-blue">已拆</span></div>
+<div class="hg"><div class="hg-node"><b>手机录一段话</b><span>微信输入法 · AI 录音笔（原生插件）</span></div><div class="hg-arrow">↓</div><div class="hg-node"><b>服务端转写 + 生成网页</b><span>recap_html：标题、要点、卡片、能点的小图，都是现场写出来的</span></div><div class="hg-arrow">↓</div><div class="hg-node"><b>分享页 r.qq.com</b><span>外壳 + 内嵌一页 frame，一条分享链接对应一篇</span></div><div class="hg-arrow">↓</div><div class="hg-node"><b>谁都能打开</b><span>外壳没禁止被嵌，能塞进咱们自己的页面里看</span></div></div>
+<div class="mem-feats"><span class="lab">版式零件：</span><div class="chips"><span class="chip acc">四格数字卡</span><span class="chip">PART 分节</span><span class="chip">卡片模块</span><span class="chip">状态药丸</span><span class="chip">核查清单</span><span class="chip">进度步骤</span><span class="chip">可点切换路线</span><span class="chip">表格</span><span class="chip">时间线</span><span class="chip">拍板条</span><span class="chip">提醒条</span></div></div>
+</div>
+<div class="mod"><div class="mod-head"><span class="mod-idx">4.2</span><h3>咱们这套：三件东西</h3> <span class="pill pill-green">已交付</span></div>
+<div class="callflow"><div class="cf-step"><b>录音 / 说话</b><span>微信录完把转写文字给我就行</span></div><div class="cf-arrow">→</div><div class="cf-step"><b>伊娃整理</b><span>按内容挑零件、写成分节稿子</span></div><div class="cf-arrow">→</div><div class="cf-step"><b>生成网页笔记</b><span>生成.py 把 内容.json 渲成单文件 html</span></div></div>
+<ol class="klist"><li><span class="knum">1</span><div><b>note.css</b><span class="kdesc">从分享页里抽出来的整套样式：配色、卡片、药丸、深浅色都在。</span></div></li><li><span class="knum">2</span><div><b>生成.py + 内容.json</b><span class="kdesc">内容写进 json，一条命令出单文件网页笔记。</span></div></li><li><span class="knum">3</span><div><b>示例与本模板</b><span class="kdesc">这篇就是用它生成的，够用再往上加零件。</span></div></li></ol>
+<div class="decide"><span class="decide-tag">拍板</span><div>先照这样子用：想记什么，跟我说一句话或者把转写文字丢给我，我出 json、出网页。</div></div>
+</div>
+</section>
+</main></body></html>

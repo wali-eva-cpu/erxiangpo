@@ -1,0 +1,165 @@
+/* 伊娃极简风 · 令牌与基础组件
+   真值在这里，说明见 伊娃极简风.md
+   用法：<link rel="stylesheet" href="伊娃极简风.css"> */
+
+:root{
+  /* 颜色 */
+  --ev-bg:#f5f5f7;
+  --ev-surface:#ffffff;
+  --ev-surface-2:#f5f5f7;
+  --ev-fill:#e8e8ed;
+  --ev-line:rgba(0,0,0,.06);
+  --ev-text:#1d1d1f;
+  --ev-text-2:#6e6e73;
+  --ev-text-3:#86868b;
+  --ev-accent:#0071e3;
+  --ev-accent-press:#0077ed;
+  --ev-green:#30d158;
+  --ev-red:#ff3b30;
+
+  /* 字 */
+  --ev-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  --ev-size-title:20px;
+  --ev-size-heading:17px;
+  --ev-size-body:15px;
+  --ev-size-btn:14px;
+  --ev-size-sub:13px;
+  --ev-size-note:12px;
+  --ev-size-tag:11px;
+
+  /* 间距（4 的倍数） */
+  --ev-space-1:4px;
+  --ev-space-2:8px;
+  --ev-space-3:12px;
+  --ev-space-4:16px;
+  --ev-space-5:20px;
+  --ev-space-6:24px;
+  --ev-space-7:32px;
+  --ev-space-8:40px;
+
+  /* 圆角 */
+  --ev-radius-sm:10px;
+  --ev-radius-md:20px;
+  --ev-radius-lg:28px;
+  --ev-radius-pill:999px;
+
+  /* 阴影：只允许这两档 */
+  --ev-shadow-none:none;
+  --ev-shadow-soft:0 12px 32px rgba(0,0,0,.08);
+  --ev-shadow-float:0 24px 70px rgba(0,0,0,.14),0 2px 10px rgba(0,0,0,.06);
+
+  /* 动效 */
+  --ev-dur:200ms;
+  --ev-ease:cubic-bezier(.25,.1,.25,1);
+}
+
+/* ---------- 字 ---------- */
+.ev-title{font-size:var(--ev-size-title);line-height:1.25;font-weight:700;letter-spacing:-.02em;color:var(--ev-text);}
+.ev-heading{font-size:var(--ev-size-heading);line-height:1.35;font-weight:650;letter-spacing:-.01em;color:var(--ev-text);}
+.ev-body{font-size:var(--ev-size-body);line-height:1.58;letter-spacing:-.01em;color:var(--ev-text);}
+.ev-sub{font-size:var(--ev-size-sub);line-height:1.5;font-weight:550;color:var(--ev-text-2);}
+.ev-note{font-size:var(--ev-size-note);line-height:1.5;color:var(--ev-text-2);}
+.ev-placeholder{color:var(--ev-text-3);}
+
+/* ---------- 卡片 ---------- */
+.ev-card{
+  background:var(--ev-surface);
+  border-radius:var(--ev-radius-lg);
+  padding:var(--ev-space-6);
+  box-shadow:var(--ev-shadow-none);
+}
+.ev-card--raised{box-shadow:var(--ev-shadow-soft);}
+
+/* ---------- 气泡 ---------- */
+.ev-bubble{
+  background:var(--ev-surface-2);
+  color:var(--ev-text);
+  border-radius:var(--ev-radius-md);
+  padding:14px 16px;
+  font-size:var(--ev-size-body);
+  line-height:1.58;
+  letter-spacing:-.01em;
+}
+
+/* ---------- 按钮 ---------- */
+.ev-btn{
+  height:38px;
+  padding:0 18px;
+  border:0;
+  border-radius:var(--ev-radius-pill);
+  background:var(--ev-surface-2);
+  color:var(--ev-text);
+  font:inherit;
+  font-size:var(--ev-size-btn);
+  font-weight:650;
+  cursor:pointer;
+  transition:background var(--ev-dur) var(--ev-ease),transform var(--ev-dur) var(--ev-ease),opacity var(--ev-dur) var(--ev-ease);
+}
+.ev-btn:hover{background:var(--ev-fill);}
+.ev-btn:active{background:var(--ev-fill);transform:scale(.98);}
+.ev-btn:disabled{opacity:.35;cursor:default;transform:none;}
+.ev-btn:focus-visible{outline:2px solid var(--ev-accent);outline-offset:2px;}
+
+.ev-btn--primary{background:var(--ev-accent);color:#fff;}
+.ev-btn--primary:hover{background:var(--ev-accent-press);}
+.ev-btn--primary:active{background:var(--ev-accent-press);}
+.ev-btn--primary:disabled:hover{background:var(--ev-accent);}
+
+/* 顶栏用的小胶囊 */
+.ev-pill{
+  height:auto;
+  padding:8px 12px;
+  border:0;
+  border-radius:var(--ev-radius-pill);
+  background:var(--ev-surface-2);
+  color:var(--ev-text);
+  font:inherit;
+  font-size:var(--ev-size-sub);
+  font-weight:550;
+  cursor:pointer;
+  transition:background var(--ev-dur) var(--ev-ease);
+}
+.ev-pill:hover{background:var(--ev-fill);}
+.ev-pill:focus-visible{outline:2px solid var(--ev-accent);outline-offset:2px;}
+
+/* ---------- 输入框 ---------- */
+.ev-input{
+  height:38px;
+  flex:1;
+  min-width:0;
+  border:0;
+  border-radius:var(--ev-radius-pill);
+  background:var(--ev-surface-2);
+  padding:0 16px;
+  color:var(--ev-text);
+  font:inherit;
+  font-size:var(--ev-size-btn);
+  outline:none;
+  transition:box-shadow var(--ev-dur) var(--ev-ease);
+}
+.ev-input::placeholder{color:var(--ev-text-3);}
+.ev-input:focus{box-shadow:0 0 0 2px var(--ev-accent);}
+
+/* ---------- 头像 / 状态点 ---------- */
+.ev-avatar{
+  width:38px;height:38px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#7db8ff,#0071e3);
+  color:#fff;font-size:16px;font-weight:650;
+  flex:0 0 auto;
+}
+.ev-dot{width:7px;height:7px;border-radius:50%;background:var(--ev-green);display:inline-block;}
+
+/* ---------- 弹窗 ---------- */
+.ev-sheet{
+  background:var(--ev-surface);
+  border-radius:var(--ev-radius-lg);
+  padding:var(--ev-space-6);
+  box-shadow:var(--ev-shadow-soft);
+}
+.ev-sheet__actions{display:flex;gap:var(--ev-space-2);justify-content:flex-end;margin-top:var(--ev-space-5);}
+
+/* ---------- 动效收敛 ---------- */
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important;}
+}

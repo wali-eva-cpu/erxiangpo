@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""记忆.py — 四层长期记忆（二向箔 / self-running-agent）
+
+四层：
+  l0 原话    memory/l0_raw.jsonl     当天听到/说过的原话
+  l1 事实    memory/l1_facts.jsonl   从原话里提炼的短事实
+  l2 摘要    memory/l2_digest.jsonl  每天一段收口摘要
+  l3 画像    memory/l3_profile.json  长期偏好/身份（人读）
+
+用法：
+  python3 记忆.py 记 <层> "内容"       # 层：原话 | 事实 | 摘要 | 画像
+  python3 记忆.py 搜 "关键词" [条数]    # 字面 + 向量余弦混合打分，返回最高几条
+  python3 记忆.py 摘要                 # 把当天的原话收成一条 l2 摘要
+  python3 记忆.py 列 [层]              # 看某一层最近几条
+零依赖，只用标准库。
+"""
+import hashlib, json, math, os, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+MEM = os.path.join(ROOT, "memory")
+LAYERS = {
+    "原话": "l0_raw.jsonl",
+    "事实": "l1_facts.jsonl",
+    "摘要": "l2_digest.jsonl",
+    "画像": "l3_profile.json",
+}
+
+
+def _path(layer):
+    return os.path.join(MEM, LAYERS[layer])
+
+
+def add(layer, text):
+    os.makedirs(MEM, exist_ok=True)
+    p = _path(layer)
+    rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "text": text}
+    if layer == "画像":
+        prof = {}
+        if os.path.exists(p):
+            prof = json.load(open(p, encoding="utf-8"))
+        prof.setdefault("偏好", []).append(text)
+        json.dump(prof, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    else:
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    print(f"已记入 {layer}：{text[:40]}")
+
+
+def _iter(layer):
+    p = _path(layer)
+    if not os.path.exists(p):
+        return
+    if layer == "画像":
+        prof = json.load(open(p, encoding="utf-8"))
+        for v in prof.get("偏好", []):
+            yield {"t": "", "text": v}
+        return
+    for line in open(p, encoding="utf-8"):
+        line = line.strip()
+        if line:
+            yield json.loads(line)
+
+
+DIM = 512  # 字袋向量维度（零依赖：字符 1-gram + 2-gram 哈希装桶）
+
+
+def vec(text):
+    """把一段文字装进 512 维向量：字符一元组 + 二元组，md5 哈希落桶，L2 归一。"""
+    s = "".join(text.split())
+    v = [0.0] * DIM
+    grams = list(s) + [s[i:i + 2] for i in range(len(s) - 1)]
+    if not grams:
+        return v
+    for g in grams:
+        h = int(hashlib.md5(g.encode("utf-8")).hexdigest()[:8], 16)
+        v[h % DIM] += 1.0
+    norm = math.sqrt(sum(x * x for x in v)) or 1.0
+    return [x / norm for x in v]
+
+
+def cosine(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def search(query, topk=5):
+    """混合检索：字面（整词 3 分 + 逐字重叠 2 分）+ 向量余弦（3 分封顶）。
+    向量是零依赖的字袋向量，不联网、不装包；日后要更准可换外部 embedding。"""
+    q = query.strip()
+    if not q:
+        return []
+    qv = vec(q)
+    hits = []
+    for layer in ("画像", "事实", "摘要", "原话"):
+        for rec in _iter(layer):
+            t = rec.get("text", "")
+            if not t:
+                continue
+            score = 0.0
+            if q in t:
+                score += 3.0
+            score += 2.0 * len(set(q) & set(t)) / max(len(set(q)), 1)
+            score += 3.0 * cosine(qv, vec(t))
+            if score >= 2.0:
+                hits.append((score, layer, rec.get("t", ""), t))
+    hits.sort(key=lambda x: -x[0])
+    return hits[:topk]
+
+
+def digest():
+    """把今天的原话收成一条 l2 摘要。"""
+    today = time.strftime("%Y-%m-%d")
+    lines = [r["text"] for r in _iter("原话") if r.get("t", "").startswith(today)]
+    if not lines:
+        print("今天还没有原话，不用收。")
+        return
+    head = "；".join(l[:40] for l in lines[:3])
+    more = f" 等 {len(lines)} 条" if len(lines) > 3 else ""
+    add("摘要", f"{today} 共 {len(lines)} 条原话：{head}{more}")
+    print(f"已收口：{len(lines)} 条原话 → l2 摘要")
+
+
+def show(layer=None, n=5):
+    for L in ([layer] if layer else ["画像", "事实", "摘要", "原话"]):
+        for rec in list(_iter(L))[-n:]:
+            print(f"[{L}] {rec.get('t','')} {rec['text'][:60]}")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a:
+        print(__doc__); sys.exit()
+    c = a[0]
+    if c == "记":
+        add(a[1] if a[1] in LAYERS else "原话", " ".join(a[2:]) if a[1] in LAYERS else " ".join(a[1:]))
+    elif c == "搜":
+        q = a[1] if len(a) > 1 else ""
+        for s, L, t, txt in search(q, int(a[2]) if len(a) > 2 else 5):
+            print(f"{s:.1f} [{L}] {t} {txt[:60]}")
+    elif c == "摘要":
+        digest()
+    elif c == "列":
+        show(a[1] if len(a) > 1 else None)
+    else:
+        print(__doc__)

@@ -1,0 +1,9 @@
+{
+  "name": "wodeshijie",
+  "productName": "我的世界",
+  "version": "1.0.0",
+  "description": "封装网页为 Windows 桌面应用（Electron 壳）",
+  "main": "main.js",
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "^33.0.0" }
+}

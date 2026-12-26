@@ -1,0 +1,7 @@
+interface:
+  display_name: "伊娃极简风"
+  short_description: "页面与组件的苹果式极简设计规范"
+  default_prompt: "使用 $eva-minimal-style 把这页做成苹果式极简风"
+
+policy:
+  allow_implicit_invocation: true

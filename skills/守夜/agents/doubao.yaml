@@ -1,0 +1,7 @@
+interface:
+  display_name: "守夜"
+  short_description: "等训练/等结果时定时自我唤醒，读纸续跑，办完就停"
+  default_prompt: "使用 $守夜 把接下来要等的事排成定时自我唤醒"
+
+policy:
+  allow_implicit_invocation: true

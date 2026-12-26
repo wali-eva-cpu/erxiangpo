@@ -1,0 +1,56 @@
+# 二向箔 · self-running-agent
+
+**Other repos give you parts. This one gives you a life.**
+
+Install a skill, an AI only answers when you call it. Install 二向箔 (Erxiangbo · literally "dual-vector foil"), and it remembers on its own, checks itself, rolls back and comes back up locally.
+It is not a tool. It is a closed-loop runtime + a skill library + scheduled duties.
+
+- Name: 二向箔 / `self-running-agent`
+- One line: an AI that runs a full loop by itself — memory, nightly watch, self-check, rollback, local-first
+- Tags: `ai-agent` `closed-loop` `self-hosted` `long-term-memory` `agent-runtime` `local-first`
+- Zero dependencies: Python standard library only, no package install, no network, no money
+
+## What's inside
+
+```
+二向箔/
+├── core/
+│   ├── 记忆/记忆.py        4-layer memory: raw → facts → daily digest → profile, searchable
+│   ├── 守夜/守夜.py        nightly: digest + lint skills + snapshot + verify (one line out)
+│   ├── 回滚/回滚.py        snapshot / list / verify / restore
+│   └── 体检/skill_lint.py  skill linter
+├── skills/                 skill library: 158 folders (lint: 119/119 pass)
+├── 演示/一键跑一圈.py      one-command demo of the full loop (~3s)
+├── memory/                 created at runtime
+└── .回滚/                  created at runtime
+```
+
+## Usage
+
+```bash
+git clone <repo> && cd self-running-agent
+python3 二向箔.py                               # front door: menu of what it does
+python3 演示/一键跑一圈.py                     # see the whole loop in ~3 seconds
+python3 core/记忆/记忆.py 记 原话 "hello"      # remember
+python3 core/记忆/记忆.py 搜 "hello"           # recall
+python3 core/守夜/守夜.py                      # nightly maintenance
+python3 core/回滚/回滚.py 快照 "before change"
+python3 core/回滚/回滚.py 验                   # verify nothing was broken
+python3 core/回滚/回滚.py 回                   # restore
+```
+
+## The 5 questions of a closed loop
+
+| Question | How 二向箔 answers it |
+|---|---|
+| Can memory be fed back? | 4-layer storage, everything said is searchable |
+| Is there a nightly watch? | `core/守夜`, digest + lint + snapshot + verify, one summary line |
+| Is there acceptance? | `skill_lint.py` + `回滚.py 验` |
+| Can it roll back? | `回滚.py 快照 / 验 / 回` |
+| Can it come back up locally? | zero deps, zero network, all on your own disk |
+
+All five must pass. That is the ruler 二向箔 holds itself to.
+
+## In one sentence
+
+Not one more chat partner — a long-term companion for your machine that never gets messier the more you use it.

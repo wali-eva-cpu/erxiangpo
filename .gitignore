@@ -1,0 +1,10 @@
+memory/
+.回滚/
+.守夜/
+__pycache__/
+*.pyc
+*.log
+state/
+logs/
+inbox/
+out/

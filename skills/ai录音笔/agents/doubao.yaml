@@ -1,0 +1,7 @@
+interface:
+  display_name: "AI 录音笔"
+  short_description: "把一段话排成一页能看的网页笔记"
+  default_prompt: "使用 $AI录音笔 把这段转写排成一页笔记"
+
+policy:
+  allow_implicit_invocation: true

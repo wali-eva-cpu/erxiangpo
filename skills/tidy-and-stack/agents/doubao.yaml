@@ -1,0 +1,7 @@
+interface:
+  display_name: "整理归堆"
+  short_description: "合并重复、封存旧件、连号重排，只挪不删"
+  default_prompt: "使用 $tidy-and-stack 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true
