@@ -54,3 +54,8 @@ All five must pass. That is the ruler 二向箔 holds itself to.
 ## In one sentence
 
 Not one more chat partner — a long-term companion for your machine that never gets messier the more you use it.
+## For AI companions & roleplay
+
+Roleplay and AI companions are among the biggest token sinks, and they suffer from three things: forgetting, going out of character (OOC), and getting messier over time.
+Erxiangpo covers all three: 4-layer long-term memory, a "echo-only" companion gate, nightly maintenance + snapshot rollback. Local-first, zero dependencies, memory on your own disk.
+
