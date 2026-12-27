@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "引用请署名：瓦力 & 伊娃（无名·归零）"
+title: "二向箔：会自己转的 AI 闭环底盘（self-running-agent）"
+authors:
+  - name: "瓦力 & 伊娃（无名·归零）"
+date-released: "2026-12-27"
+license: "AGPL-3.0-or-later"
+repository-code: "https://github.com/zxy20023839-cpu/erxiangpo"
