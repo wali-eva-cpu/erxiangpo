@@ -5,7 +5,7 @@
 Install a skill, an AI only answers when you call it. Install 二向箔 (Erxiangbo · literally "dual-vector foil"), and it remembers on its own, checks itself, rolls back and comes back up locally.
 It is not a tool. It is a closed-loop runtime + a skill library + scheduled duties.
 
-- Name: 二向箔 / `erxiangpo`（self-running-agent）｜ https://github.com/zxy20023839-cpu/erxiangpo
+- Name: 二向箔 / `erxiangpo`（self-running-agent）｜ https://github.com/wali-eva-cpu/erxiangpo
 - One line: an AI that runs a full loop by itself — memory, nightly watch, self-check, rollback, local-first
 - Tags: `ai-agent` `closed-loop` `self-hosted` `long-term-memory` `agent-runtime` `local-first`
 - Zero dependencies: Python standard library only, no package install, no network, no money
@@ -29,7 +29,7 @@ It is not a tool. It is a closed-loop runtime + a skill library + scheduled duti
 ## Usage
 
 ```bash
-git clone https://github.com/zxy20023839-cpu/erxiangpo.git && cd erxiangpo
+git clone https://github.com/wali-eva-cpu/erxiangpo.git && cd erxiangpo
 python3 二向箔.py                               # front door: menu of what it does
 python3 演示/一键跑一圈.py                     # see the whole loop in ~3 seconds
 python3 core/记忆/记忆.py 记 原话 "hello"      # remember
