@@ -62,6 +62,11 @@ Erxiangpo covers all three: 4-layer long-term memory, a "echo-only" companion ga
 
 
 
+
+## First-run ping (anonymous, once, opt-out)
+
+On the very first run of `python3 二向箔.py` it sends one anonymous hit to a counter badge carrying only **version + OS** (e.g. `run-v1-linux`); no personal data, paths or content, and never again. To turn it off: set `EVA_NO_PING=1`, or create an empty file `~/.erxiangpo/不报平安`, or delete `tools/回执.py` and the call line in `二向箔.py`. Failures are swallowed. We only want to know how many people actually ran it.
+
 ## Evidence, not adjectives
 
 Run `python3 演示/出证据.py` — it regenerates [`文档/实测证据.md`](文档/实测证据.md) with real numbers:

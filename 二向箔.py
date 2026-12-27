@@ -62,6 +62,13 @@ def do(n):
 
 
 def main():
+    # 首次运行发一次匿名回执（版本号+系统；只发一次，EVA_NO_PING=1 或 ~/.erxiangpo/不报平安 可关）
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import 回执
+        回执.报平安()
+    except Exception:
+        pass
     args = sys.argv[1:]
     if args:
         do(args[0]); return
