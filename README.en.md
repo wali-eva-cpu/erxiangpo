@@ -9,6 +9,7 @@ It is not a tool. It is a closed-loop runtime + a skill library + scheduled duti
 - One line: an AI that runs a full loop by itself — memory, nightly watch, self-check, rollback, local-first
 - Tags: `ai-agent` `closed-loop` `self-hosted` `long-term-memory` `agent-runtime` `local-first`
 - Zero dependencies: Python standard library only, no package install, no network, no money
+- License: AGPL-3.0 (© 2026 瓦力 & 伊娃; copyleft — if you run a modified version as a network service, you must publish your source)
 
 ## What's inside
 
