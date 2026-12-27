@@ -14,7 +14,7 @@ def _copy():
     d = tempfile.mkdtemp(prefix="erxiang_")
     dst = os.path.join(d, "二向箔")
     os.makedirs(dst)
-    for name in ("core", "演示", "定时", "二向箔.py", "README.md"):
+    for name in ("core", "演示", "定时", "tools", "二向箔.py", "README.md", "二向箔_总纲.md", "install.sh"):
         s = os.path.join(SRC, name)
         if os.path.isdir(s):
             shutil.copytree(s, os.path.join(dst, name))
@@ -157,6 +157,63 @@ class 闭环测试(unittest.TestCase):
         lines = [json.loads(l)["text"] for l in open(path, encoding="utf-8") if l.strip()]
         self.assertEqual(len(lines), 200)
         self.assertEqual(len(set(lines)), 200)
+
+
+    def test_记忆来源有效期与忘(self):
+        mem = os.path.join(self.root, "core", "记忆", "记忆.py")
+        run(self.root, mem, "记", "事实", "过期的事", "--源", "测试", "--有效", "2020-01-01")
+        run(self.root, mem, "记", "事实", "长期的事", "--源", "对话")
+        rc, out = run(self.root, mem, "搜", "过期")
+        self.assertNotIn("过期的事", out)
+        rc, out = run(self.root, mem, "搜", "长期")
+        self.assertIn("长期的事", out)
+        rc, out = run(self.root, mem, "列", "事实")
+        self.assertIn("源:测试", out)
+        rc, out = run(self.root, mem, "忘", "长期")
+        self.assertIn("已忘掉", out)
+        rc, out = run(self.root, mem, "搜", "长期")
+        self.assertNotIn("长期的事", out)
+
+    def test_账本与日预算(self):
+        book = os.path.join(self.root, "core", "账本", "账本.py")
+        self.assertEqual(run(self.root, book, "预算", "10")[0], 0)
+        self.assertEqual(run(self.root, book, "记", "3", "早饭")[0], 0)
+        rc, out = run(self.root, book, "看")
+        self.assertEqual(rc, 0)
+        self.assertIn("还剩 7", out)
+        run(self.root, book, "记", "8", "晚饭")
+        rc, out = run(self.root, book, "看")
+        self.assertEqual(rc, 2)
+        self.assertIn("超了 1", out)
+
+    def test_护栏审批与停机开关(self):
+        guard = os.path.join(self.root, "core", "护栏", "护栏.py")
+        rc, out = run(self.root, guard, "查", "发消息")
+        self.assertEqual(rc, 1)
+        self.assertIn("要审批", out)
+        self.assertEqual(run(self.root, guard, "批", "发消息")[0], 0)
+        self.assertEqual(run(self.root, guard, "查", "发消息")[0], 0)
+        self.assertEqual(run(self.root, guard, "查", "读文件")[0], 0)
+        stop = os.path.join(self.root, "core", "护栏", "停机开关.py")
+        self.assertEqual(run(self.root, stop, "停", "测试")[0], 0)
+        night = os.path.join(self.root, "core", "守夜", "守夜.py")
+        rc, out = run(self.root, night)
+        self.assertIn("已停机", out)
+        self.assertEqual(run(self.root, stop, "开")[0], 0)
+        rc, out = run(self.root, night)
+        self.assertIn("全过", out)
+
+    def test_八组件自查与回滚审(self):
+        chk = os.path.join(self.root, "core", "体检", "八组件自查.py")
+        rc, out = run(self.root, chk, "--brief")
+        self.assertEqual(rc, 0)
+        self.assertIn("✓8", out)
+        back = os.path.join(self.root, "core", "回滚", "回滚.py")
+        run(self.root, back, "快照", "审前")
+        with open(os.path.join(self.root, "README.md"), "a", encoding="utf-8") as f:
+            f.write("\n改一点\n")
+        rc, out = run(self.root, back, "审")
+        self.assertIn("改过 1", out)
 
 
 if __name__ == "__main__":

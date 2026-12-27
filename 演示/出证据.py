@@ -17,7 +17,7 @@ def copy_root():
     d = tempfile.mkdtemp(prefix="erxiang_ev_")
     dst = os.path.join(d, "二向箔")
     os.makedirs(dst)
-    for name in ("core", "演示", "定时", "tools", "skills", "tests", "二向箔.py", "README.md"):
+    for name in ("core", "演示", "定时", "tools", "skills", "tests", "二向箔.py", "README.md", "二向箔_总纲.md", "install.sh"):
         s = os.path.join(ROOT, name)
         if os.path.isdir(s):
             shutil.copytree(s, os.path.join(dst, name))

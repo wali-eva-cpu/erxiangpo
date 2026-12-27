@@ -29,6 +29,11 @@ def run(*args):
 
 
 def main():
+    stop_flag = os.path.join(ROOT, ".停机")
+    if os.path.exists(stop_flag):
+        why = open(stop_flag, encoding="utf-8").read().strip() if os.path.exists(stop_flag) else ""
+        print(f"{time.strftime('%Y-%m-%d %H:%M')} 守夜 已停机（停机开关打开：{why or '无原因'}），今晚不干活")
+        return 0
     ok = True
     rc, out = run(MEM, "摘要")
     mem = out[0][:30] if out else ""

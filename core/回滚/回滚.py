@@ -6,6 +6,7 @@
   python3 回滚.py 快照 [说明]     打一份快照（默认打到 .回滚/snapshots/时间戳/）
   python3 回滚.py 列             列出所有快照
   python3 回滚.py 验 [快照名]    对当前正本做校验，看有没有被改坏（不传默认最新快照）
+  python3 回滚.py 审 [快照名]    改核心前先审：列出跟最近快照比改过/丢了哪些文件
   python3 回滚.py 回 [快照名]    一键回滚整份（不传默认上一步快照）
   python3 回滚.py 回 <快照> <相对路径>  只回滚单个文件
 保留最近 30 份快照。
@@ -115,6 +116,26 @@ def list_():
         print(f"{s}  {len(m['files'])} 个文件  {m.get('note', '')}")
 
 
+def audit(name=None):
+    """改核心前先审：看现在跟最近快照比，改过哪些、丢了哪些。"""
+    name = _pick(name)
+    m = _load(name)
+    bad, missing = [], []
+    for rel, meta in m["files"].items():
+        p = os.path.join(ROOT, rel)
+        if not os.path.exists(p):
+            missing.append(rel)
+        elif _sha(p) != meta["sha256"]:
+            bad.append(rel)
+    print(f"改核心前先审（对 {name}）：改过 {len(bad)} 个，丢了 {len(missing)} 个")
+    for r in bad[:30]:
+        print("  改过", r)
+    for r in missing[:30]:
+        print("  丢了", r)
+    print("确认无误就先 快照 再动手；改坏了 回。")
+    return bad, missing
+
+
 def verify(name=None):
     name = _pick(name)
     m = _load(name)
@@ -162,6 +183,8 @@ if __name__ == "__main__":
         list_()
     elif cmd == "验":
         verify(args[1] if len(args) > 1 else None)
+    elif cmd == "审":
+        audit(args[1] if len(args) > 1 else None)
     elif cmd == "回":
         if len(args) > 2:
             restore(args[1], args[2])
