@@ -7,9 +7,12 @@
 
 用法：
   python3 账本.py 预算 <金额>       # 设每天的花费上限（元）
-  python3 账本.py 记 <金额> <说明>   # 记一笔花费
+  python3 账本.py 记 <金额> <说明> [--模型 名字] [--硬闯]  # 记一笔；会超预算就直接拦住（exit 2）
+  python3 账本.py 够 <金额>         # 问还剩的钱够不够这一笔；不够 exit 2
   python3 账本.py 看                # 今日已花 / 日预算 / 还剩；超了 exit 2
+  python3 账本.py 分                # 今日花费按模型（没写模型就按说明）拆开看
   python3 账本.py 列                # 最近 10 笔
+抄 WeKnora 的「用量预算闸」：不是花了才亮红，而是花之前先拦。
 数据落在 memory/账本.jsonl、memory/预算.json，零依赖。
 """
 import json, os, sys, time
@@ -59,14 +62,66 @@ def spent_today():
     return sum(float(r.get("amount", 0)) for r in _records() if str(r.get("t", "")).startswith(t))
 
 
-def add(amount, note):
+def remaining():
+    """今天还剩多少钱可花；没设预算就返回 None（不设闸）。"""
+    b = budget()
+    if b <= 0:
+        return None
+    return b - spent_today()
+
+
+def can_spend(amount):
+    left = remaining()
+    return left is None or float(amount) <= left + 1e-9
+
+
+def add(amount, note, model="", force=False):
+    amt = float(amount)
+    left = remaining()
+    if not force and not can_spend(amt):
+        print(f"拦住：这笔 {amt:g} 元会让今日花费变成 {spent_today() + amt:g} 元，超日预算 {budget():g} 元（还剩 {left:g}）。没记账。")
+        return 2
     os.makedirs(MEM, exist_ok=True)
-    rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "amount": float(amount), "note": note}
+    rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "amount": amt, "note": note}
+    if model:
+        rec["model"] = model
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         f.flush(); os.fsync(f.fileno())
-    print(f"已记账：{float(amount):g} 元 {note}")
+    print(f"已记账：{amt:g} 元 {note}" + (f"（模型：{model}）" if model else ""))
     show()
+    return 0
+
+
+def check(amount):
+    """花之前问一句：够不够。"""
+    left = remaining()
+    if left is None:
+        print(f"没设日预算，不拦（这笔 {float(amount):g} 元）")
+        return 0
+    if float(amount) <= left + 1e-9:
+        print(f"够：还剩 {left:g} 元，这笔 {float(amount):g} 元")
+        return 0
+    print(f"不够：还剩 {left:g} 元，这笔要 {float(amount):g} 元")
+    return 2
+
+
+def split():
+    """今日花费按模型拆开（没写模型的归到说明）。"""
+    t = _today()
+    by = {}
+    for r in _records():
+        if not str(r.get("t", "")).startswith(t):
+            continue
+        k = r.get("model") or r.get("note") or "未分类"
+        by[k] = by.get(k, 0.0) + float(r.get("amount", 0))
+    if not by:
+        print("今天还没花钱")
+        return 0
+    for k, v in sorted(by.items(), key=lambda x: -x[1]):
+        print(f"  {k}: {v:g} 元")
+    print(f"合计 {sum(by.values()):g} 元" + (f" / 日预算 {budget():g} 元" if budget() > 0 else ""))
+    return 0
 
 
 def show():
@@ -96,9 +151,22 @@ if __name__ == "__main__":
     if c == "预算" and len(a) > 1:
         set_budget(a[1])
     elif c == "记" and len(a) > 2:
-        add(a[1], " ".join(a[2:]))
+        rest, model, force = [], "", False
+        i = 2
+        while i < len(a):
+            if a[i] in ("--模型", "--model") and i + 1 < len(a):
+                model = a[i + 1]; i += 2
+            elif a[i] in ("--硬闯", "--force"):
+                force = True; i += 1
+            else:
+                rest.append(a[i]); i += 1
+        sys.exit(add(a[1], " ".join(rest), model=model, force=force))
+    elif c == "够" and len(a) > 1:
+        sys.exit(check(a[1]))
     elif c == "看":
         sys.exit(show())
+    elif c == "分":
+        sys.exit(split())
     elif c == "列":
         list_()
     else:

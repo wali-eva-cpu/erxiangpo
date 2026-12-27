@@ -7,11 +7,15 @@
   python3 回滚.py 列             列出所有快照
   python3 回滚.py 验 [快照名]    对当前正本做校验，看有没有被改坏（不传默认最新快照）
   python3 回滚.py 审 [快照名]    改核心前先审：列出跟最近快照比改过/丢了哪些文件
+  python3 回滚.py 看改 [快照名]  看文件级改动（unified diff，跟最近快照比）
+  python3 回滚.py 块列 [层]      列某层记忆的块（行号 + 摘要），块行号给 块比/块回 用
+  python3 回滚.py 块比 <层> <行号> 看这块改前改后的 diff（对 memory/块历史.jsonl）
+  python3 回滚.py 块回 <层> <行号> 只把这块回滚到改前，别的块不动
   python3 回滚.py 回 [快照名]    一键回滚整份（不传默认上一步快照）
   python3 回滚.py 回 <快照> <相对路径>  只回滚单个文件
 保留最近 30 份快照。
 """
-import hashlib, json, os, shutil, sys, time
+import difflib, hashlib, json, os, shutil, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE = os.path.join(ROOT, ".回滚")
@@ -44,6 +48,127 @@ def _walk(root, use_filter=True):
                     continue
             rel = os.path.relpath(p, ROOT)
             yield rel, p
+
+
+MEM = os.path.join(ROOT, "memory")
+LAYERS = {"原话": "l0_raw.jsonl", "事实": "l1_facts.jsonl", "摘要": "l2_digest.jsonl", "画像": "l3_profile.json"}
+HIST = os.path.join(MEM, "块历史.jsonl")
+
+
+def _chunks(layer):
+    """按行号给出某层的块：(行号, 记录dict)。"""
+    p = os.path.join(MEM, LAYERS[layer])
+    if not os.path.exists(p):
+        return []
+    out = []
+    for ln, line in enumerate(open(p, encoding="utf-8"), 1):
+        line = line.strip()
+        if line:
+            out.append((ln, json.loads(line)))
+    return out
+
+
+def _chunk_text(layer, ln):
+    for n, rec in _chunks(layer):
+        if n == ln:
+            return rec.get("text", "")
+    return None
+
+
+def _hist():
+    if not os.path.exists(HIST):
+        return []
+    return [json.loads(l) for l in open(HIST, encoding="utf-8") if l.strip()]
+
+
+def _save_hist(rows):
+    tmp = HIST + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+        f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, HIST)
+
+
+def chunk_list(layer=None):
+    for L in ([layer] if layer else ["原话", "事实", "摘要"]):
+        for ln, rec in _chunks(L):
+            print(f"{L} #{ln}  {rec.get('t','')}  {rec.get('text','')[:50]}")
+
+
+def chunk_diff(layer, ln):
+    ln = int(ln)
+    cur = _chunk_text(layer, ln)
+    if cur is None:
+        print(f"{layer} #{ln} 不存在")
+        return 1
+    rows = [r for r in _hist() if r.get("layer") == layer and r.get("ln") == ln]
+    if not rows:
+        print(f"{layer} #{ln} 没改过，没有历史可 diff")
+        return 0
+    old = rows[-1].get("old", "")
+    d = list(difflib.unified_diff([old], [cur],
+                                  fromfile=f"{layer}#{ln} 改前", tofile=f"{layer}#{ln} 现在", lineterm=""))
+    print("\n".join(d) if d else f"{layer} #{ln} 跟改前一样")
+    return 0
+
+
+def chunk_restore(layer, ln):
+    """把一块改回历史里的旧内容：写回 memory 层，并从块历史里销掉这一笔。"""
+    if layer not in LAYERS or layer == "画像":
+        print("只能按块回滚 原话/事实/摘要 三层")
+        return 1
+    rows = _hist()
+    idx = None
+    for i in range(len(rows) - 1, -1, -1):
+        if rows[i].get("layer") == layer and rows[i].get("ln") == int(ln):
+            idx = i; break
+    if idx is None:
+        print(f"{layer} #{ln} 没有可回滚的块历史")
+        return 1
+    old = rows[idx].get("old", "")
+    p = os.path.join(MEM, LAYERS[layer])
+    lines = open(p, encoding="utf-8").read().splitlines()
+    pos = [i for i, l in enumerate(lines) if l.strip()]
+    if int(ln) < 1 or int(ln) > len(pos):
+        print(f"{layer} #{ln} 越界")
+        return 1
+    rec = json.loads(lines[pos[int(ln) - 1]])
+    rec["text"] = old
+    rec["t"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    lines[pos[int(ln) - 1]] = json.dumps(rec, ensure_ascii=False)
+    tmp = p + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+        f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, p)
+    del rows[idx]
+    _save_hist(rows)
+    print(f"已把 {layer} #{ln} 回滚到：{old[:40]}")
+    return 0
+
+
+def show_diff(name=None):
+    """看文件级改动：跟快照比，改过的文本文件逐份出 unified diff（只看前 20 行）。"""
+    name = _pick(name)
+    m = _load(name)
+    base = os.path.join(SNAP, name, "files")
+    shown = 0
+    for rel, meta in m["files"].items():
+        p = os.path.join(ROOT, rel)
+        if not os.path.exists(p) or _sha(p) == meta["sha256"]:
+            continue
+        old_p = os.path.join(base, rel)
+        try:
+            old = open(old_p, encoding="utf-8").read().splitlines()
+            cur = open(p, encoding="utf-8").read().splitlines()
+        except Exception:
+            print(f"--- {rel}（二进制或读不了，跳过）"); continue
+        d = list(difflib.unified_diff(old, cur, fromfile=f"快照/{rel}", tofile=f"现在/{rel}", lineterm=""))
+        print("\n".join(d[:40]) + ("\n  …（截断）" if len(d) > 40 else ""))
+        shown += 1
+    if not shown:
+        print(f"对 {name} 没有改动")
+    return shown
 
 
 def _sha(p):
@@ -185,6 +310,14 @@ if __name__ == "__main__":
         verify(args[1] if len(args) > 1 else None)
     elif cmd == "审":
         audit(args[1] if len(args) > 1 else None)
+    elif cmd == "看改":
+        show_diff(args[1] if len(args) > 1 else None)
+    elif cmd == "块列":
+        chunk_list(args[1] if len(args) > 1 else None)
+    elif cmd == "块比" and len(args) > 2:
+        sys.exit(chunk_diff(args[1], args[2]))
+    elif cmd == "块回" and len(args) > 2:
+        sys.exit(chunk_restore(args[1], args[2]))
     elif cmd == "回":
         if len(args) > 2:
             restore(args[1], args[2])

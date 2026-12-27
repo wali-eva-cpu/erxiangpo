@@ -11,7 +11,9 @@
 
 用法：
   python3 记忆.py 记 <层> "内容" [--源 来源] [--有效 YYYY-MM-DD]   # 层：原话 | 事实 | 摘要 | 画像
-  python3 记忆.py 搜 "关键词" [条数]    # 字面 + 向量余弦混合打分，返回最高几条（跳过过期）
+  python3 记忆.py 搜 "关键词" [条数]    # 字面 + 向量余弦混合打分，返回最高几条（跳过过期），每条带出处
+  python3 记忆.py 问 "问题" [条数]      # 答问带出处：编号列出命中记忆 + 文件:行号（抄 WeKnora 的引用）
+  python3 记忆.py 改 <层> <行号> "内容"  # 改一条记忆，旧版本进 memory/块历史.jsonl（可 diff、可回滚）
   python3 记忆.py 摘要                 # 把当天的原话收成一条 l2 摘要
   python3 记忆.py 列 [层]              # 看某一层最近几条
   python3 记忆.py 忘 "关键词"           # 忘掉含关键词的记忆（写错/不该记的）
@@ -77,13 +79,15 @@ def _path(layer):
     return os.path.join(MEM, LAYERS[layer])
 
 
-def add(layer, text, source="", expire=""):
+def add(layer, text, source="", expire="", cites=None):
     os.makedirs(MEM, exist_ok=True)
     rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "text": text}
     if source:
         rec["src"] = source
     if expire:
         rec["exp"] = expire
+    if cites:
+        rec["cite"] = list(cites)
     with _locked():
         if layer == "画像":
             p = _path(layer)
@@ -188,6 +192,63 @@ def _iter(layer):
             yield json.loads(line)
 
 
+def _iter_ln(layer):
+    """跟 _iter 一样，但多给出行号（1 起），用来写「出处」。"""
+    p = _path(layer)
+    if not os.path.exists(p):
+        return
+    if layer == "画像":
+        prof = json.load(open(p, encoding="utf-8"))
+        for i, v in enumerate(prof.get("偏好", []), 1):
+            yield i, {"t": "", "text": v}
+        return
+    for ln, line in enumerate(open(p, encoding="utf-8"), 1):
+        line = line.strip()
+        if line:
+            yield ln, json.loads(line)
+
+
+def _ref(layer, ln):
+    return f"{LAYERS[layer]}:{ln}"
+
+
+def edit(layer, ln, new_text):
+    """改一条记忆：旧内容先记进 块历史.jsonl，再原子替换；行号越界就报错。"""
+    if layer == "画像":
+        print("画像层是整份文件，先别按行改；用 记/忘。")
+        return 1
+    if not new_text:
+        print("新内容不能为空。")
+        return 1
+    with _locked():
+        p = _path(layer)
+        if not os.path.exists(p):
+            print(f"{layer} 还没有记录。")
+            return 1
+        lines = open(p, encoding="utf-8").read().splitlines()
+        idx = [i for i, l in enumerate(lines) if l.strip()]
+        if ln < 1 or ln > len(idx):
+            print(f"行号 {ln} 越界（{layer} 有 {len(idx)} 条记录）。")
+            return 1
+        i = idx[ln - 1]
+        old = json.loads(lines[i])
+        new = dict(old)
+        new["text"] = new_text
+        new["t"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        hist = os.path.join(MEM, "块历史.jsonl")
+        _append_line(hist, json.dumps(
+            {"t": new["t"], "layer": layer, "ln": ln, "old": old.get("text", ""), "new": new_text},
+            ensure_ascii=False))
+        lines[i] = json.dumps(new, ensure_ascii=False)
+        tmp = p + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+            f.flush(); os.fsync(f.fileno())
+        os.replace(tmp, p)
+    print(f"已改 {layer} 第 {ln} 行：{old.get('text','')[:30]} → {new_text[:30]}（旧版已存块历史，可用 回滚.py 块比/块回）")
+    return 0
+
+
 DIM = 512  # 字袋向量维度（零依赖：字符 1-gram + 2-gram 哈希装桶）
 
 
@@ -218,7 +279,7 @@ def search(query, topk=5):
     qv = vec(q)
     hits = []
     for layer in ("画像", "事实", "摘要", "原话"):
-        for rec in _iter(layer):
+        for ln, rec in _iter_ln(layer):
             if not _alive(rec):
                 continue
             t = rec.get("text", "")
@@ -230,7 +291,7 @@ def search(query, topk=5):
             score += 2.0 * len(set(q) & set(t)) / max(len(set(q)), 1)
             score += 3.0 * cosine(qv, vec(t))
             if score >= 0.5:  # 阈值放宽：字面弱命中也能进候选，排序仍按分数
-                hits.append((score, layer, rec.get("t", ""), t))
+                hits.append((score, layer, rec.get("t", ""), t, _ref(layer, ln)))
     hits.sort(key=lambda x: -x[0])
     return hits[:topk]
 
@@ -238,13 +299,15 @@ def search(query, topk=5):
 def digest():
     """把今天的原话收成一条 l2 摘要。"""
     today = time.strftime("%Y-%m-%d")
-    lines = [r["text"] for r in _iter("原话") if r.get("t", "").startswith(today)]
+    rows = [(ln, r) for ln, r in _iter_ln("原话") if r.get("t", "").startswith(today)]
+    lines = [r["text"] for _, r in rows]
     if not lines:
         print("今天还没有原话，不用收。")
         return
     head = "；".join(l[:40] for l in lines[:3])
     more = f" 等 {len(lines)} 条" if len(lines) > 3 else ""
-    add("摘要", f"{today} 共 {len(lines)} 条原话：{head}{more}")
+    add("摘要", f"{today} 共 {len(lines)} 条原话：{head}{more}",
+        cites=[_ref("原话", ln) for ln, _ in rows])
     print(f"已收口：{len(lines)} 条原话 → l2 摘要")
 
 
@@ -279,8 +342,21 @@ if __name__ == "__main__":
         add(layer, " ".join(words), source=src, expire=exp)
     elif c == "搜":
         q = a[1] if len(a) > 1 else ""
-        for s, L, t, txt in search(q, int(a[2]) if len(a) > 2 else 5):
-            print(f"{s:.1f} [{L}] {t} {txt[:60]}")
+        for i, (s, L, t, txt, ref) in enumerate(search(q, int(a[2]) if len(a) > 2 else 5), 1):
+            print(f"[{i}] {s:.1f} [{L}] {t} {txt[:60]}  出处:{ref}")
+    elif c == "问":
+        q = a[1] if len(a) > 1 else ""
+        hits = search(q, int(a[2]) if len(a) > 2 else 3)
+        if not hits:
+            print("没查到能引用的记忆。")
+            sys.exit(0)
+        print(f"问：{q}\n命中 {len(hits)} 条，答话只认下面的出处：")
+        for i, (s, L, t, txt, ref) in enumerate(hits, 1):
+            print(f"  [{i}] {txt[:80]}  —— 出处 {ref}（{t or '无时间'}）")
+    elif c == "改" and len(a) >= 4:
+        sys.exit(edit(a[1], int(a[2]), " ".join(a[3:])))
+    elif c == "改":
+        print("用法：记忆.py 改 <层> <行号> \"新内容\"")
     elif c == "摘要":
         digest()
     elif c == "列":
