@@ -1,5 +1,7 @@
 # 二向箔 · self-running-agent
 
+> English README → [README.en.md](README.en.md)
+
 **别的仓库给零件，《二向箔》给一条命。**
 
 装一个技能，AI 只会听你喊一声；装上二向箔，它会自己记、自己查、自己回滚、自己复活。

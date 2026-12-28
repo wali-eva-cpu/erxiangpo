@@ -1,5 +1,7 @@
 # 二向箔 · self-running-agent
 
+> 中文 README → [README.md](README.md)
+
 **Other repos give you parts. This one gives you a life.**
 
 Install a skill, an AI only answers when you call it. Install 二向箔 (Erxiangbo · literally "dual-vector foil"), and it remembers on its own, checks itself, rolls back and comes back up locally.
