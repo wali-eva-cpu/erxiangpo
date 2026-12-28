@@ -1,78 +1,62 @@
-# 二向箔 · self-running-agent
+# 二向箔 (erxiangpo · self-running-agent)
 
 > 中文 README → [README.md](README.md)
 
-**Other repos give you parts. This one gives you a life.**
+二向箔 (Erxiangpo) is a local-first, zero-dependency runtime for long-running AI workflows, implemented using only the Python standard library. It provides a four-layer long-term memory, nightly maintenance, snapshot rollback, skill linting, a spending ledger and approval guardrails.
 
-Install a skill, an AI only answers when you call it. Install 二向箔 (Erxiangbo · literally "dual-vector foil"), and it remembers on its own, checks itself, rolls back and comes back up locally.
-It is not a tool. It is a closed-loop runtime + a skill library + scheduled duties.
+## What it is / is not
 
-- Name: 二向箔 / `erxiangpo`（self-running-agent）｜ https://github.com/wali-eva-cpu/erxiangpo
-- One line: an AI that runs a full loop by itself — memory, nightly watch, self-check, rollback, local-first
-- Tags: `ai-agent` `closed-loop` `self-hosted` `long-term-memory` `agent-runtime` `local-first`
-- Zero dependencies: Python standard library only, no package install, no network, no money
-- License: AGPL-3.0 (© 2026 瓦力 & 伊娃; copyleft — if you run a modified version as a network service, you must publish your source)
+- **Is**: a set of local components for memory, maintenance, rollback, linting and budgeting that can be attached to any model and scheduled task.
+- **Is not**: a model or an LLM runtime, and it ships no chat-channel transport. "Self-running" means periodic jobs driven by cron or schtasks, not an autonomous agent without external scheduling.
 
-## What's inside
+## Contents
 
 ```
-二向箔/
-├── core/
-│   ├── 记忆/记忆.py        4-layer memory: raw → facts → daily digest → profile, searchable
-│   ├── 守夜/守夜.py        nightly: digest + lint skills + snapshot + verify (one line out)
-│   ├── 回滚/回滚.py        snapshot / list / verify / restore
-│   └── 体检/skill_lint.py  skill linter
-├── skills/                 skill library: 158 folders (lint: 119/119 pass)
-├── 演示/一键跑一圈.py      one-command demo of the full loop (~3s)
-├── memory/                 created at runtime
-└── .回滚/                  created at runtime
+erxiangpo/
+├── core/                     memory / nightly watch / rollback / lint / guardrails / ledger
+├── 定时/挂守夜.py            install the nightly job (cron / schtasks)
+├── skills/                   skill library: 158 folders (119 currently linted, all passing)
+├── tests/                    20 automated tests
+├── 文档/                     self-check report and measured evidence
+├── 演示/                     one-command demo, video and page
+├── install.sh                install and self-test
+└── 二向箔.py                 CLI entry point
 ```
 
-## Usage
+## Quick start
 
 ```bash
 git clone https://github.com/wali-eva-cpu/erxiangpo.git && cd erxiangpo
-python3 二向箔.py                               # front door: menu of what it does
-python3 演示/一键跑一圈.py                     # see the whole loop in ~3 seconds
-python3 core/记忆/记忆.py 记 原话 "hello"      # remember
-python3 core/记忆/记忆.py 搜 "hello"           # recall
-python3 core/守夜/守夜.py                      # nightly maintenance
-python3 core/回滚/回滚.py 快照 "before change"
-python3 core/回滚/回滚.py 验                   # verify nothing was broken
-python3 core/回滚/回滚.py 回                   # restore
+bash install.sh
+python3 二向箔.py
+python3 演示/一键跑一圈.py
+python3 -m unittest discover -s tests
+python3 演示/出证据.py      # regenerates 文档/实测证据.md
 ```
 
-## The 5 questions of a closed loop
+## Measured results (self-tested, reproducible)
 
-| Question | How 二向箔 answers it |
-|---|---|
-| Can memory be fed back? | 4-layer storage, everything said is searchable |
-| Is there a nightly watch? | `core/守夜`, digest + lint + snapshot + verify, one summary line |
-| Is there acceptance? | `skill_lint.py` + `回滚.py 验` |
-| Can it roll back? | `回滚.py 快照 / 验 / 回` |
-| Can it come back up locally? | zero deps, zero network, all on your own disk |
+- Memory search over 300 sample records: ~30 ms per query; top-5 recall 10/10 for same-word queries and 9/10 for paraphrased queries; CLI including interpreter startup ~153 ms.
+- Automated tests: 20/20 pass.
+- Full-loop demo (remember → nightly → break → verify → restore): ~2 s, all five steps pass.
+- Rollback drill: snapshot ~0.4 s, 1 change detected, restore leaves 0 changed / 0 lost.
+- Skill lint: 119 skills pass in ~0.13 s.
 
-All five must pass. That is the ruler 二向箔 holds itself to.
+## Scope and limitations
 
-## In one sentence
+- **Retrieval** uses literal matching plus a 512-dimension hashed bag-of-words vector; it is not a neural embedding. A neural embedding backend can be plugged in separately.
+- **No public benchmark yet**: the numbers above come from the repository's own samples. The project has not been evaluated on LoCoMo or LongMemEval, and there is no like-for-like comparison against Mem0, Letta or BM25.
+- **Skill coverage**: 119 of 158 skill folders are linted; the remaining 39 are not yet covered.
+- **No model or channel**: bring your own model and messaging transport.
+- **Guardrails** are a personal or small-team process constraint implemented in the same scripts, not an external security boundary.
+- **Telemetry**: off by default. Only when `EVA_PING=1` is set explicitly does the first run send a single anonymous hit (version + OS). Leaving the variable unset, or removing `tools/回执.py`, disables it entirely.
 
-Not one more chat partner — a long-term companion for your machine that never gets messier the more you use it.
-## For AI companions & roleplay
+## Relation to current research
 
-Roleplay and AI companions are among the biggest token sinks, and they suffer from three things: forgetting, going out of character (OOC), and getting messier over time.
-Erxiangpo covers all three: 4-layer long-term memory, a "echo-only" companion gate, nightly maintenance + snapshot rollback. Local-first, zero dependencies, memory on your own disk.
+Existing work such as MemGPT, Mem0 and MemOS addresses long-term agent memory, typically evaluated on LoCoMo and LongMemEval. Surveys point to gaps in public rollback measurements, in validation against memory degradation under continuous writes, and in end-to-end runtimes covering generate / verify / commit / rollback / audit.
 
+二向箔 offers a minimal, reproducible implementation of that loop as a possible baseline or control group. Whether it holds up should be judged by third-party reproduction on public benchmarks. See [`论文_碳硅双核.md`](论文_碳硅双核.md).
 
+## License
 
-
-## First-run ping (anonymous, once, opt-out)
-
-On the very first run of `python3 二向箔.py` it sends one anonymous hit to a counter badge carrying only **version + OS** (e.g. `run-v1-linux`); no personal data, paths or content, and never again. To turn it off: set `EVA_NO_PING=1`, or create an empty file `~/.erxiangpo/不报平安`, or delete `tools/回执.py` and the call line in `二向箔.py`. Failures are swallowed. We only want to know how many people actually ran it.
-
-## Evidence, not adjectives
-
-Run `python3 演示/出证据.py` — it regenerates [`文档/实测证据.md`](文档/实测证据.md) with real numbers:
-- Memory search over 300 records: ~30 ms per query; top-5 recall 10/10 same-word, 9/10 paraphrased; CLI ~153.1 ms
-- 20 unit tests, all pass; full-loop demo ~2 s (remember → nightly → break → verify → restore)
-- Rollback drill: ~0.4 s snapshot, 1 change detected, restore → 0 changed, 0 lost; skill lint 119/119 in ~0.13 s
-- Search is literal + 512-dim hashed bag-of-n-grams vector (not a neural embedding; pluggable).
+AGPL-3.0 (© 2026 瓦力 & 伊娃). Commercial use under a closed-source license requires separate authorization. See [`CITATION.cff`](CITATION.cff) for citation.

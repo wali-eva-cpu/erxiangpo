@@ -62,7 +62,7 @@ def do(n):
 
 
 def main():
-    # 首次运行发一次匿名回执（版本号+系统；只发一次，EVA_NO_PING=1 或 ~/.erxiangpo/不报平安 可关）
+    # 首次运行匿名回执：默认关闭，只有 EVA_PING=1 时才发一次（版本号+系统）
     try:
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         import 回执
