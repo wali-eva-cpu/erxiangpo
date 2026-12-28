@@ -67,8 +67,8 @@ class 闭环测试(unittest.TestCase):
         lint = os.path.join(self.root, "core", "体检", "skill_lint.py")
         sk = os.path.join(self.root, "tmp_skill")
         os.makedirs(sk)
-        open(os.path.join(sk, "SKILL.md"), "w", encoding="utf-8").write(
-            "---\nname: 测试\ndescription: 用于测试的假技能，触发词测试。\n---\n\n正文\n")
+        with open(os.path.join(sk, "SKILL.md"), "w", encoding="utf-8") as f:
+            f.write("---\nname: 测试\ndescription: 用于测试的假技能，触发词测试。\n---\n\n正文\n")
         rc, out = run(self.root, lint, sk, "--brief")
         self.assertIn("全过", out)
 
@@ -115,7 +115,8 @@ class 闭环测试(unittest.TestCase):
         lint = os.path.join(self.root, "core", "体检", "skill_lint.py")
         sk = os.path.join(self.root, "bad_skill")
         os.makedirs(sk)
-        open(os.path.join(sk, "SKILL.md"), "w", encoding="utf-8").write("没有 frontmatter 的正文\n")
+        with open(os.path.join(sk, "SKILL.md"), "w", encoding="utf-8") as f:
+            f.write("没有 frontmatter 的正文\n")
         rc, out = run(self.root, lint, sk, "--brief")
         self.assertTrue(("缺" in out) or ("不过" in out) or rc != 0)
 
@@ -154,7 +155,8 @@ class 闭环测试(unittest.TestCase):
         for pr in procs:
             pr.wait(timeout=120)
         path = os.path.join(self.root, "memory", "l0_raw.jsonl")
-        lines = [json.loads(l)["text"] for l in open(path, encoding="utf-8") if l.strip()]
+        with open(path, encoding="utf-8") as f:
+            lines = [json.loads(l)["text"] for l in f if l.strip()]
         self.assertEqual(len(lines), 200)
         self.assertEqual(len(set(lines)), 200)
 
@@ -264,6 +266,19 @@ class 闭环测试(unittest.TestCase):
         self.assertIn("deepseek: 8", out)
         self.assertIn("kimi: 2", out)
 
+
+    def test_回滚删除新增文件(self):
+        back = os.path.join(self.root, "core", "回滚", "回滚.py")
+        self.assertEqual(run(self.root, back, "快照", "初版")[0], 0)
+        extra = os.path.join(self.root, "多出来的文件.txt")
+        with open(extra, "w", encoding="utf-8") as f:
+            f.write("后来加的\n")
+        rc, out = run(self.root, back, "验")
+        self.assertIn("新增 1", out)
+        self.assertEqual(run(self.root, back, "回")[0], 0)
+        self.assertFalse(os.path.exists(extra))
+        rc, out = run(self.root, back, "验")
+        self.assertIn("新增 0", out)
 
 if __name__ == "__main__":
     unittest.main()

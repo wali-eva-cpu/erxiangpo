@@ -3,7 +3,7 @@
 """出证据.py — 跑一遍真实数据，把可复核的结果写成 文档/实测证据.md
 
 只测能验证的东西：耗时、命中率、测试通过数、闭环五步输出。
-不联网、不依赖第三方包；全部在临时副本里跑，不脏正本。
+不联网、不依赖第三方包；测完会覆盖仓库内的 文档/实测证据.md（自动生成文件）。
 
 用法：python3 演示/出证据.py
 """
@@ -115,7 +115,8 @@ def main():
     lines += ["## 5. 技能库体检", "", "```", out_l[-400:], "```", "", f"用时约 {ms_l} ms。", ""]
     outpath = os.path.join(ROOT, "文档", "实测证据.md")
     os.makedirs(os.path.dirname(outpath), exist_ok=True)
-    open(outpath, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    with open(outpath, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
     shutil.rmtree(os.path.dirname(root), ignore_errors=True)
 

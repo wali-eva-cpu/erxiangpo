@@ -27,7 +27,7 @@ SOURCES = [
 ]
 FILTER_EXT = {".md", ".py", ".json", ".html", ".txt", ".css", ".js", ".ps1", ".sh",
               ".yaml", ".yml", ".csv", ".toml", ".ini", ".bat", ".cmd", ".jsonl"}
-SKIP_DIR = {".tmp-tool-results", "__pycache__", "node_modules", ".git", ".回滚", ".snapshots", ".守夜", "memory"}
+SKIP_DIR = {".tmp-tool-results", "__pycache__", "node_modules", ".git", ".回滚", ".snapshots", ".守夜"}
 MAX_BYTES = 2 * 1024 * 1024
 
 
@@ -48,6 +48,12 @@ def _walk(root, use_filter=True):
                     continue
             rel = os.path.relpath(p, ROOT)
             yield rel, p
+
+
+def _new_files(manifest):
+    """当前仓库里不在快照清单中的受保护文件（快照之后新增）。"""
+    known = set(manifest["files"])
+    return sorted(rel for rel, _ in _walk(ROOT, True) if rel not in known)
 
 
 MEM = os.path.join(ROOT, "memory")
@@ -252,11 +258,14 @@ def audit(name=None):
             missing.append(rel)
         elif _sha(p) != meta["sha256"]:
             bad.append(rel)
-    print(f"改核心前先审（对 {name}）：改过 {len(bad)} 个，丢了 {len(missing)} 个")
+    added = _new_files(m)
+    print(f"改核心前先审（对 {name}）：改过 {len(bad)} 个，丢了 {len(missing)} 个，新增 {len(added)} 个")
     for r in bad[:30]:
         print("  改过", r)
     for r in missing[:30]:
         print("  丢了", r)
+    for r in added[:30]:
+        print("  新增", r)
     print("确认无误就先 快照 再动手；改坏了 回。")
     return bad, missing
 
@@ -271,11 +280,14 @@ def verify(name=None):
             missing.append(rel)
         elif _sha(p) != meta["sha256"]:
             bad.append(rel)
-    print(f"对 {name} 校验：改过 {len(bad)}，丢了 {len(missing)}")
+    added = _new_files(m)
+    print(f"对 {name} 校验：改过 {len(bad)}，丢了 {len(missing)}，新增 {len(added)}")
     for r in bad[:20]:
         print("  改过", r)
     for r in missing[:20]:
         print("  丢了", r)
+    for r in added[:20]:
+        print("  新增", r)
     return bad, missing
 
 
@@ -283,7 +295,7 @@ def restore(name=None, only=None):
     name = _pick(name)
     m = _load(name)
     base = os.path.join(SNAP, name, "files")
-    cnt = 0
+    cnt, rm = 0, 0
     for rel in m["files"]:
         if only and rel != only:
             continue
@@ -294,7 +306,15 @@ def restore(name=None, only=None):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(src, dst)
         cnt += 1
-    print(f"已从 {name} 回滚 {cnt} 个文件" + (f"（只回 {only}）" if only else ""))
+    if not only:
+        for rel in _new_files(m):
+            p = os.path.join(ROOT, rel)
+            try:
+                os.remove(p)
+                rm += 1
+            except OSError:
+                pass
+    print(f"已从 {name} 回滚 {cnt} 个文件" + (f"，删除新增 {rm} 个" if not only else f"（只回 {only}）"))
 
 
 if __name__ == "__main__":

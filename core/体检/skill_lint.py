@@ -10,7 +10,7 @@ Prerequisites 写明联网/花钱/改状态、Verify 写明可观测成功条件
 咱的落法：一条命令扫全库，缺哪条就点哪条。
 
 用法：
-  python3 skill_lint.py                 # 扫 ~/.doubao/agent_mode/workspace/.user_skills
+  python3 skill_lint.py                 # 默认扫本仓库的 skills/ 目录
   python3 skill_lint.py <目录>          # 扫指定目录
   python3 skill_lint.py <目录> --brief  # 只出汇总
 退出码：0 = 全过 / 1 = 有缺失
@@ -62,7 +62,8 @@ def check(path):
 
 
 def main():
-    root = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else os.path.expanduser("~/.doubao/agent_mode/workspace/.user_skills")
+    default_root = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "skills")
+    root = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else default_root
     brief = "--brief" in sys.argv
     rows, stat = [], {}
     if os.path.isfile(os.path.join(root, "SKILL.md")):
