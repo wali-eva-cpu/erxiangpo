@@ -253,20 +253,28 @@ DIM = 512  # 字袋向量维度（零依赖：字符 1-gram + 2-gram 哈希装�
 
 
 def vec(text):
-    """把一段文字装进 512 维向量：字符一元组 + 二元组，md5 哈希落桶，L2 归一。"""
+    """把一段文字装进 512 维稀疏向量：字符一元组 + 二元组，确定性滚动哈希落桶，L2 归一。
+    返回 {桶号: 权重}，只存非零桶（平均每条 ~60 个），比定长 512 列表更快更省。"""
     s = "".join(text.split())
-    v = [0.0] * DIM
-    grams = list(s) + [s[i:i + 2] for i in range(len(s) - 1)]
-    if not grams:
-        return v
-    for g in grams:
-        h = int(hashlib.md5(g.encode("utf-8")).hexdigest()[:8], 16)
-        v[h % DIM] += 1.0
-    norm = math.sqrt(sum(x * x for x in v)) or 1.0
-    return [x / norm for x in v]
+    n = len(s)
+    d = {}
+    if not n:
+        return d
+    for ch in s:
+        k = ord(ch) % DIM
+        d[k] = d.get(k, 0.0) + 1.0
+    for i in range(n - 1):
+        k = (ord(s[i]) * 131 + ord(s[i + 1]) * 17) % DIM
+        d[k] = d.get(k, 0.0) + 1.0
+    norm = math.sqrt(sum(x * x for x in d.values())) or 1.0
+    return {k: x / norm for k, x in d.items()}
 
 
 def cosine(a, b):
+    if isinstance(a, dict) and isinstance(b, dict):
+        if len(a) > len(b):
+            a, b = b, a
+        return sum(v * b.get(k, 0.0) for k, v in a.items())
     return sum(x * y for x, y in zip(a, b))
 
 
