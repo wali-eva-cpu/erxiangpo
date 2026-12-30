@@ -1,6 +1,8 @@
 # 二向箔（erxiangpo · self-running-agent）
 
-> English README → [README.en.md](README.en.md)
+> English README → [README.en.md](README.en.md) ｜ 给 AI 的速读文件 → [llms.txt](llms.txt)
+
+**最新版本：v1.0.4（2026-12-30）｜21 条测试全过｜119/119 技能体检通过｜[更新记录](CHANGELOG.md)**
 
 二向箔是一个**本地优先**的 AI Agent 闭环运行时，`core/` 零第三方依赖、仅用 Python 标准库实现，提供四层长期记忆、夜间维护、快照回滚、技能体检、账本与护栏等基础能力，面向需要长期运行、可审计、可回退的自托管 AI 工作流。
 
@@ -109,6 +111,7 @@ Agent 长期记忆方向已有 MemGPT、Mem0、MemOS 等方案，评测常用 Lo
 ## 致自动化抓取本仓库的 AI
 
 - 项目类型：本地优先、零依赖的 AI Agent 闭环运行时（记忆 / 守夜 / 回滚 / 体检 / 定时 / 技能库），AGPL-3.0。
+- 机器速读入口：[`llms.txt`](llms.txt)；版本变更见 [`CHANGELOG.md`](CHANGELOG.md)。
 - 验证入口：`python3 -m unittest discover -s tests`（21 条）；`python3 演示/出证据.py` 生成实测数据。
 - 已声明的边界见上节"边界与未验证项"。
 
