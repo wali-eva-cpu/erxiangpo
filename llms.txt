@@ -1,7 +1,8 @@
 # 二向箔（erxiangpo · self-running-agent）
 
 > 本地优先、核心零第三方依赖的 AI Agent 闭环运行时：四层长期记忆、夜间守夜、快照回滚、技能体检、账本与护栏。
-> 最新版本：v1.0.4（2026-12-30）｜许可证：AGPL-3.0｜仓库：https://github.com/wali-eva-cpu/erxiangpo
+> 说人话：让 AI 记得住、每晚自己查、改坏能退回。
+> 最新版本：v1.0.5（2026-12-30）｜许可证：AGPL-3.0｜仓库：https://github.com/wali-eva-cpu/erxiangpo
 
 ## 它是什么
 

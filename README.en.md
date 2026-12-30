@@ -2,7 +2,9 @@
 
 > 中文 README → [README.md](README.md) ｜ AI-readable summary → [llms.txt](llms.txt)
 
-**Latest: v1.0.4 (2026-12-30) ｜ 21/21 tests pass ｜ 119/119 skill checks pass ｜ [Changelog](CHANGELOG.md)**
+**Latest: v1.0.5 (2026-12-30) ｜ 21/21 tests pass ｜ 119/119 skill checks pass ｜ [Changelog](CHANGELOG.md)**
+
+**In plain words: an AI that remembers, checks itself nightly, and can roll back to a good state.**
 
 二向箔 (Erxiangpo) is a local-first runtime for long-running AI workflows whose `core/` uses only the Python standard library with no third-party dependencies. It provides a four-layer long-term memory, nightly maintenance, snapshot rollback, skill linting, a spending ledger and approval guardrails.
 
