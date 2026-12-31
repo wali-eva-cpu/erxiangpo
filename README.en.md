@@ -66,4 +66,4 @@ Existing work such as MemGPT, Mem0 and MemOS addresses long-term agent memory, t
 
 ## License
 
-AGPL-3.0 (© 2026 瓦力 & 伊娃). Commercial use under a closed-source license requires separate authorization. See [`CITATION.cff`](CITATION.cff) for citation.
+AGPL-3.0 (© 2026 瓦力 & 伊娃). Without a separate commercial license you must comply with AGPL-3.0 (including source disclosure when you distribute it or offer it as a network service). For closed-source commercial use, contact GitHub @wali-eva-cpu to obtain a commercial license. See [`CITATION.cff`](CITATION.cff) for citation.
