@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # -*- coding: utf-8 -*-
 """护栏.py — 权限边界（二向箔 / self-running-agent）
 

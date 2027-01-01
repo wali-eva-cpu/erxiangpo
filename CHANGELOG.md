@@ -1,5 +1,11 @@
 # 更新记录
 
+## v1.1.0 — 2027-01-01
+
+- 许可证从 AGPL-3.0 切换为 PolyForm Noncommercial 1.0.0：个人、研究与非商业用途免费；任何商业用途须事先取得书面商业授权（一次性授权费或商业收入分成，见 `COMMERCIAL-LICENSE.md`）。
+- v1.0.5 及以前版本仍按 AGPL-3.0 发布，已发出的授权继续有效。
+- README、README.en、CITATION、llms.txt、SPDX 文件头同步更新；版本号升至 1.1.0。
+
 ## v1.0.5 — 2026-12-30
 
 - README 中英文与 `llms.txt` 顶部补一句大白话：“让 AI 记得住、每晚自己查、改坏能退回。”

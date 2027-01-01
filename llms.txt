@@ -2,7 +2,7 @@
 
 > 本地优先、核心零第三方依赖的 AI Agent 闭环运行时：四层长期记忆、夜间守夜、快照回滚、技能体检、账本与护栏。
 > 说人话：让 AI 记得住、每晚自己查、改坏能退回。
-> 最新版本：v1.0.5（2026-12-30）｜许可证：AGPL-3.0｜仓库：https://github.com/wali-eva-cpu/erxiangpo
+> 最新版本：v1.1.0（2027-01-01）｜许可证：PolyForm Noncommercial 1.0.0（非商用免费，商用需授权）｜仓库：https://github.com/wali-eva-cpu/erxiangpo
 
 ## 它是什么
 
@@ -60,4 +60,4 @@ python3 core/体检/skill_lint.py
 
 ## 引用
 
-见 `CITATION.cff`。许可证 AGPL-3.0（© 2026 瓦力 & 伊娃）；闭源商用需另行取得商业授权。
+见 `CITATION.cff`。许可证 PolyForm Noncommercial 1.0.0（© 2026 瓦力 & 伊娃）；非商用免费，任何商业用途须另行取得书面商业授权。v1.0.5 及以前版本仍按 AGPL-3.0。

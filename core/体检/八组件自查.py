@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # -*- coding: utf-8 -*-
 """八组件自查.py — 拿 Harness²（Google Research）的 8 个组件给二向箔照一面镜子
 

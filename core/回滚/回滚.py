@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # -*- coding: utf-8 -*-
 """回滚.py — 快照与一键回滚（二向箔 / self-running-agent）
 用法：

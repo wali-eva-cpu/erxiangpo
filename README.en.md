@@ -2,7 +2,7 @@
 
 > 中文 README → [README.md](README.md) ｜ AI-readable summary → [llms.txt](llms.txt)
 
-**Latest: v1.0.5 (2026-12-30) ｜ 21/21 tests pass ｜ 119/119 skill checks pass ｜ [Changelog](CHANGELOG.md)**
+**Latest: v1.1.0 (2027-01-01) ｜ 21/21 tests pass ｜ 119/119 skill checks pass ｜ [Changelog](CHANGELOG.md)**
 
 **In plain words: an AI that remembers, checks itself nightly, and can roll back to a good state.**
 
@@ -66,4 +66,4 @@ Existing work such as MemGPT, Mem0 and MemOS addresses long-term agent memory, t
 
 ## License
 
-AGPL-3.0 (© 2026 瓦力 & 伊娃). Without a separate commercial license you must comply with AGPL-3.0 (including source disclosure when you distribute it or offer it as a network service). For closed-source commercial use, contact GitHub @wali-eva-cpu to obtain a commercial license. See [`CITATION.cff`](CITATION.cff) for citation.
+PolyForm Noncommercial 1.0.0 (© 2026 瓦力 & 伊娃). Free for personal, research, and other noncommercial use. Any commercial use requires a separate written commercial license (one-time fee or revenue share; see [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md)). Versions up to v1.0.5 remain under AGPL-3.0. See [`CITATION.cff`](CITATION.cff) for citation.
